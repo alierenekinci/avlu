@@ -1,5 +1,5 @@
 'use client'
-import { cn, useScrollProgress } from 'avlu'
+import { cn, useScrollProgress } from 'avlu-kit'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 export interface StickyScrollProps {

@@ -10,8 +10,8 @@ React 19, Tailwind CSS 4, Node.js 20.19 ya da üstü. Vite ve Next.js ile çalı
 ## Kurulum
 
 ```bash
-npm i avlu
-npx avlu init
+npm i avlu-kit
+npx avlu-kit init
 ```
 
 `init` şunları yapar:
@@ -23,7 +23,7 @@ npx avlu init
 Sonra uygulamanın kökünü sar:
 
 ```tsx
-import { AvluProvider } from 'avlu'
+import { AvluProvider } from 'avlu-kit'
 
 <AvluProvider>{children}</AvluProvider>
 ```
@@ -31,15 +31,15 @@ import { AvluProvider } from 'avlu'
 ## Kullanım
 
 ```tsx
-import { Button, Field, Input, useToast } from 'avlu'
+import { Button, Field, Input, useToast } from 'avlu-kit'
 ```
 
 Sayfa bölümleri pakette değil, projende durur ki serbestçe değiştirebilesin:
 
 ```bash
-npx avlu list                 # bütün bölümler ve örnek sayfalar
-npx avlu add hero pricing     # src/components/avlu/sections/ altına kopyalar
-npx avlu add product          # örnek sayfayı bütün bölümleriyle ekler
+npx avlu-kit list                 # bütün bölümler ve örnek sayfalar
+npx avlu-kit add hero pricing     # src/components/avlu/sections/ altına kopyalar
+npx avlu-kit add product          # örnek sayfayı bütün bölümleriyle ekler
 ```
 
 Claude Code ile: "Bu marka için tanıtım sayfası yap" demen yeterli; `avlu-build-page` skill'i devreye girer.
@@ -47,8 +47,8 @@ Claude Code ile: "Bu marka için tanıtım sayfası yap" demen yeterli; `avlu-bu
 ## Güncelleme
 
 ```bash
-npm i avlu@latest
-npx avlu init                 # skill ve kuralları yeniler
+npm i avlu-kit@latest
+npx avlu-kit init                 # skill ve kuralları yeniler
 ```
 
 Projene kopyaladığın bölümler değişmez.

@@ -1,5 +1,5 @@
 'use client'
-import { Button, Card, Section, SectionHeading, TextLink } from 'avlu'
+import { Button, Card, Section, SectionHeading, TextLink } from 'avlu-kit'
 import { useState } from 'react'
 import { BentoGrid } from '../sections/bento-grid'
 import { Compare } from '../sections/compare'

@@ -28,21 +28,21 @@ write(vite, {
   'vite.config.js': "import t from '@tailwindcss/vite'\nimport r from '@vitejs/plugin-react'\nexport default { plugins: [r(), t()] }\n",
   'src/index.css': "@import 'tailwindcss';\n\n.benim { color: red }\n",
   'CLAUDE.md': '# Benim kurallarım\n',
-  'src/main.tsx': `import './index.css'\nimport { AvluProvider } from 'avlu'\nimport { createRoot } from 'react-dom/client'\n${pages.map((p, i) => `import P${i} from './components/avlu/pages/${p}'`).join('\n')}\ncreateRoot(document.getElementById('root')!).render(<AvluProvider>{[P0, P1, P2, P3].map((P, i) => <P key={i} />)}</AvluProvider>)\n`,
+  'src/main.tsx': `import './index.css'\nimport { AvluProvider } from 'avlu-kit'\nimport { createRoot } from 'react-dom/client'\n${pages.map((p, i) => `import P${i} from './components/avlu/pages/${p}'`).join('\n')}\ncreateRoot(document.getElementById('root')!).render(<AvluProvider>{[P0, P1, P2, P3].map((P, i) => <P key={i} />)}</AvluProvider>)\n`,
   'tsconfig.json': '{"compilerOptions":{"strict":true,"jsx":"react-jsx","module":"esnext","moduleResolution":"bundler","target":"es2022","lib":["es2023","dom","dom.iterable"],"noEmit":true,"skipLibCheck":false,"types":["vite/client"]},"include":["src"]}',
 })
 run(vite, 'npm', 'i', '--silent', tarball, 'react', 'react-dom', 'lucide-react', 'vite', '@vitejs/plugin-react', 'tailwindcss', '@tailwindcss/vite', 'typescript', '@types/react', '@types/react-dom')
-run(vite, 'npx', 'avlu', 'init')
-run(vite, 'npx', 'avlu', 'init')
+run(vite, 'npx', 'avlu-kit', 'init')
+run(vite, 'npx', 'avlu-kit', 'init')
 const sheet = readFileSync(join(vite, 'src/index.css'), 'utf8')
-check(sheet.split('avlu/styles.css').length === 2 && sheet.includes('.benim'), 'init iki kez çalışınca CSS tek kez değişir, kullanıcının kuralı durur')
+check(sheet.split('avlu-kit/styles.css').length === 2 && sheet.includes('.benim'), 'init iki kez çalışınca CSS tek kez değişir, kullanıcının kuralı durur')
 const claude = readFileSync(join(vite, 'CLAUDE.md'), 'utf8')
 check(claude.startsWith('# Benim kurallarım') && claude.split('avlu:başla').length === 2, 'CLAUDE.md korunur, avlu bölümü tek kez eklenir')
 check(readdirSync(join(vite, '.claude/skills')).length === 5, "5 skill .claude/skills altında")
-run(vite, 'npx', 'avlu', 'add', ...pages)
+run(vite, 'npx', 'avlu-kit', 'add', ...pages)
 const hero = join(vite, 'src/components/avlu/sections/hero.tsx')
 writeFileSync(hero, readFileSync(hero, 'utf8') + '// benim değişikliğim\n')
-run(vite, 'npx', 'avlu', 'add', 'hero')
+run(vite, 'npx', 'avlu-kit', 'add', 'hero')
 check(readFileSync(hero, 'utf8').includes('benim değişikliğim'), 'add değiştirilmiş dosyayı ezmez')
 run(vite, 'npx', 'tsc')
 run(vite, 'npx', 'vite', 'build')
@@ -54,13 +54,13 @@ write(next, {
   'package.json': '{"name":"deneme-next","private":true}',
   'postcss.config.mjs': "export default { plugins: { '@tailwindcss/postcss': {} } }\n",
   'app/globals.css': "@import 'tailwindcss';\n",
-  'app/layout.tsx': "import './globals.css'\nimport { AvluProvider } from 'avlu'\nexport default function Layout({ children }: { children: React.ReactNode }) {\n  return <html lang=\"tr\"><body><AvluProvider>{children}</AvluProvider></body></html>\n}\n",
+  'app/layout.tsx': "import './globals.css'\nimport { AvluProvider } from 'avlu-kit'\nexport default function Layout({ children }: { children: React.ReactNode }) {\n  return <html lang=\"tr\"><body><AvluProvider>{children}</AvluProvider></body></html>\n}\n",
   ...Object.fromEntries(pages.map((p) => [`app/${p}/page.tsx`, `import Page from '../../components/avlu/pages/${p}'\nexport default function Route() { return <Page /> }\n`])),
-  'app/page.tsx': "import { Button, Section, SectionHeading } from 'avlu'\nimport Link from 'next/link'\nexport default function Home() {\n  return <main><Section><SectionHeading as=\"h1\" title=\"Merhaba\" /><Button render={<Link href=\"/saas\" />}>Örnek</Button></Section></main>\n}\n",
+  'app/page.tsx': "import { Button, Section, SectionHeading } from 'avlu-kit'\nimport Link from 'next/link'\nexport default function Home() {\n  return <main><Section><SectionHeading as=\"h1\" title=\"Merhaba\" /><Button render={<Link href=\"/saas\" />}>Örnek</Button></Section></main>\n}\n",
 })
 run(next, 'npm', 'i', '--silent', tarball, 'react', 'react-dom', 'next', 'lucide-react', 'tailwindcss', '@tailwindcss/postcss', 'typescript', '@types/react', '@types/react-dom', '@types/node')
-run(next, 'npx', 'avlu', 'init')
-run(next, 'npx', 'avlu', 'add', ...pages)
+run(next, 'npx', 'avlu-kit', 'init')
+run(next, 'npx', 'avlu-kit', 'add', ...pages)
 run(next, 'npx', 'next', 'build')
 check(css(join(next, '.next')).includes('.h-control'), 'Next.js: sunucuda çizilerek derlenir')
 console.log(`Tamam: ${temp}`)

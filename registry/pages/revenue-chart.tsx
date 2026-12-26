@@ -1,5 +1,5 @@
 'use client'
-import { cn } from 'avlu'
+import { cn } from 'avlu-kit'
 import { useState } from 'react'
 
 /** Haftalık çubuk grafik. Fareyle ve klavyeyle değer okunur; son hafta vurguludur. */

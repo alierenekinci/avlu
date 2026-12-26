@@ -1,5 +1,5 @@
 'use client'
-import { Button } from 'avlu'
+import { Button } from 'avlu-kit'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 export interface GalleryProps {

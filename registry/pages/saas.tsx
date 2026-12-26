@@ -1,5 +1,5 @@
 'use client'
-import { Badge, Button, Reveal, Section, SectionHeading, StatRow, TextLink } from 'avlu'
+import { Badge, Button, Reveal, Section, SectionHeading, StatRow, TextLink } from 'avlu-kit'
 import { BentoGrid } from '../sections/bento-grid'
 import { Faq } from '../sections/faq'
 import { FeatureRow } from '../sections/feature-row'

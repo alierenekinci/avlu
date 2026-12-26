@@ -7,7 +7,7 @@ description: avlu kurallarına uygun yeni bir React bileşeni ekler ya da var ol
 
 ## 1. Gerçekten gerekli mi?
 
-Önce `node_modules/avlu/dist/index.d.ts` dosyasındaki listeye bak. Var olan bir bileşen `className` ya da prop ile işi görüyorsa onu kullan.
+Önce `node_modules/avlu-kit/dist/index.d.ts` dosyasındaki listeye bak. Var olan bir bileşen `className` ya da prop ile işi görüyorsa onu kullan.
 
 ## 2. Davranışı hazır al
 

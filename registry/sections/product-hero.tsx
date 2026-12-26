@@ -1,4 +1,4 @@
-import { cn } from 'avlu'
+import { cn } from 'avlu-kit'
 import type { ReactNode } from 'react'
 
 export interface ProductHeroProps {

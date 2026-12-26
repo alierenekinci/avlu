@@ -16,12 +16,12 @@ Sayı, müşteri yorumu, fiyat ve logo uydurma. Eksikse yerini `[fiyat]` gibi a�
 
 | Sayfa | Başlangıç | Örnek |
 |---|---|---|
-| Fiziksel ürün | `product-hero`, `sticky-scroll`, `bento-grid`, `compare` | `npx avlu add product` |
-| Yazılım, hizmet | `hero`, `feature-row`, `bento-grid`, `faq` | `npx avlu add saas` |
-| Fiyat | `pricing`, `compare`, `faq` | `npx avlu add pricing-page` |
-| Uygulama ekranı | `AppShell`, `PageHeader`, `StatRow`, `DataTable`, `SidePanel` | `npx avlu add dashboard` |
+| Fiziksel ürün | `product-hero`, `sticky-scroll`, `bento-grid`, `compare` | `npx avlu-kit add product` |
+| Yazılım, hizmet | `hero`, `feature-row`, `bento-grid`, `faq` | `npx avlu-kit add saas` |
+| Fiyat | `pricing`, `compare`, `faq` | `npx avlu-kit add pricing-page` |
+| Uygulama ekranı | `AppShell`, `PageHeader`, `StatRow`, `DataTable`, `SidePanel` | `npx avlu-kit add dashboard` |
 
-`npx avlu list` bütün bölümleri gösterir. İhtiyacın olanı `npx avlu add <ad>` ile ekle, dosyadaki prop açıklamalarını oku.
+`npx avlu-kit list` bütün bölümleri gösterir. İhtiyacın olanı `npx avlu-kit add <ad>` ile ekle, dosyadaki prop açıklamalarını oku.
 Örnek sayfa düzen fikri içindir; metnini, rengini ve bölüm sırasını olduğu gibi taşıma.
 
 ## 3. Planı söyle
@@ -31,10 +31,10 @@ Bir bölümün cümlesi yoksa o bölümü çıkar. 5-8 bölüm yeter.
 
 ## 4. Yaz
 
-- Bileşenler `avlu` paketinden, bölümler projeye kopyalanan dosyalardan.
+- Bileşenler `avlu-kit` paketinden, bölümler projeye kopyalanan dosyalardan.
 - Marka rengi: projenin CSS'inde `--avlu-accent`, `--avlu-accent-hover`, `--avlu-accent-ink`, `--avlu-accent-soft` değerlerini açık ve koyu tema için ayrı ver.
 - Next.js'te bağlantı: `<Button render={<Link href="…" />}>`.
-- Kopyalanan bölümü değiştirmek serbest; `node_modules/avlu` içini değiştirme.
+- Kopyalanan bölümü değiştirmek serbest; `node_modules/avlu-kit` içini değiştirme.
 
 ## 5. Denetle
 

@@ -2,7 +2,7 @@
 import {
   AppShell, Badge, Button, CommandSearch, DataTable, Dialog, DialogClose, EmptyState, Field, Input, Menu, PageHeader, Panel, Select, SidePanel, StatRow,
   Switch, Tabs, Term, useConfirm, useToast, type Column,
-} from 'avlu'
+} from 'avlu-kit'
 import { Boxes, ClipboardList, Ellipsis, LayoutDashboard, Plus, Settings, Trash2, Truck, Users } from 'lucide-react'
 import { useMemo, useState, type FormEvent } from 'react'
 import { day, money, orders as initial, STATUS, weekly, type Order, type OrderStatus } from './orders-data'

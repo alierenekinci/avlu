@@ -1,5 +1,5 @@
 'use client'
-import { Button, cn, Tabs, useLocale } from 'avlu'
+import { Button, cn, Tabs, useLocale } from 'avlu-kit'
 import { useState, type ReactNode } from 'react'
 
 export interface Plan {

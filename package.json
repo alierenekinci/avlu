@@ -1,5 +1,5 @@
 {
-  "name": "avlu",
+  "name": "avlu-kit",
   "version": "0.1.0",
   "description": "React ve Tailwind CSS için tasarım kiti: bileşenler, sayfa bölümleri, tasarım kuralları ve Claude skill'leri",
   "keywords": [
@@ -26,7 +26,7 @@
     "*.css"
   ],
   "bin": {
-    "avlu": "bin/avlu.mjs"
+    "avlu-kit": "bin/avlu.mjs"
   },
   "exports": {
     ".": {

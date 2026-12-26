@@ -11,7 +11,7 @@ description: avlu sayfasına animasyon, geçiş ya da kaydırma anlatımı ekler
 2. **Say.** Sayfadaki `Reveal`, `StickyScroll` ve `animate-` kullanımlarını bul. `Reveal` üçten fazlaysa önce azalt.
 3. **En basit aracı seç:**
    - Durum değişimi → CSS `transition`
-   - Adım adım anlatım → `npx avlu add sticky-scroll`
+   - Adım adım anlatım → `npx avlu-kit add sticky-scroll`
    - Kaydırmaya bağlı sürekli değişim → `useScrollProgress` ve `--progress`
      ```tsx
      const ref = useScrollProgress<HTMLDivElement>()

@@ -1,4 +1,4 @@
-import { cn } from 'avlu'
+import { cn } from 'avlu-kit'
 import { useId } from 'react'
 
 /** Işık renkleri: sıcaktan gün ışığına. */

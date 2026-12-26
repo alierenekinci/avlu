@@ -4,8 +4,8 @@ Bütün renkler CSS değişkenidir. Projenin CSS dosyasında, avlu import'undan 
 
 ```css
 @import 'tailwindcss';
-@import 'avlu/styles.css';
-@import 'avlu/fonts.css';
+@import 'avlu-kit/styles.css';
+@import 'avlu-kit/fonts.css';
 
 :root {
   --avlu-accent: #7a2e4d;
@@ -46,12 +46,12 @@ avlu tema düğmesi vermez ve sistem tercihini kendiliğinden izlemez; sınıfı
 }
 ```
 
-Inter'i kullanmayacaksan `avlu/fonts.css` satırını sil.
+Inter'i kullanmayacaksan `avlu-kit/fonts.css` satırını sil.
 
 ## Dil
 
 ```tsx
-import { AvluProvider, en } from 'avlu'
+import { AvluProvider, en } from 'avlu-kit'
 
 <AvluProvider labels={en} locale="en">
 ```

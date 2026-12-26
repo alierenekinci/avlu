@@ -12,7 +12,7 @@ Bir seferde **tek ekran**. İşlev, metin ve adresler aynı kalır; yeni özelli
 - Ayrı dalda çalış. Projenin kendi CLAUDE.md kuralları önce gelir.
 - React 19 ve Tailwind CSS 4 gerekir. Eskiyse dur, yükseltmeyi ayrı iş olarak öner.
 - Ekranın testlerini çalıştır ve sonucu not et. Mümkünse önceki halin 390 ve 1280 px görüntüsünü al.
-- `npx avlu init` çalıştır. Projede aynı adlı token'lar varsa (`--color-accent`, `--color-surface`, `--color-ink`, `--color-line` gibi) taşınmamış ekranların rengi değişir: çakışanları bul, kullanıcıya göster ve nasıl ilerleneceğini sor.
+- `npx avlu-kit init` çalıştır. Projede aynı adlı token'lar varsa (`--color-accent`, `--color-surface`, `--color-ink`, `--color-line` gibi) taşınmamış ekranların rengi değişir: çakışanları bul, kullanıcıya göster ve nasıl ilerleneceğini sor.
 
 ## 2. Eşle
 

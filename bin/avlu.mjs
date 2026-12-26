@@ -58,8 +58,8 @@ function syncClaude() {
 
 Bu proje arayüzde avlu kitini kullanır. Arayüz yazmadan önce \`.claude/avlu/tasarim.md\` dosyasını oku.
 
-- Bileşenler \`avlu\` paketinden gelir; düğme, alan, pencere ve tabloyu yeniden yazma.
-- Hazır bölümler: \`npx avlu list\`, eklemek için \`npx avlu add <ad>\`. Kopyalanan dosyalar projenindir, değiştirilebilir.
+- Bileşenler \`avlu-kit\` paketinden gelir; düğme, alan, pencere ve tabloyu yeniden yazma.
+- Hazır bölümler: \`npx avlu-kit list\`, eklemek için \`npx avlu-kit add <ad>\`. Kopyalanan dosyalar projenindir, değiştirilebilir.
 - Renk ve yazı boyutu yalnız token'lardan (\`text-ink-2\`, \`text-title-1\`). \`text-[13px]\` ve \`bg-gray-100\` yazma.
 - Yeni sayfa için \`avlu-build-page\`, denetim için \`avlu-design-review\` skill'ini kullan.
 ${end}`
@@ -74,24 +74,24 @@ function init() {
   const given = option('css')
   const css = given ? resolve(cwd, given) : findCss()
   if (!css || !existsSync(css)) {
-    fail(`İçinde @import 'tailwindcss' olan CSS dosyası bulunamadı.\nTailwind CSS 4'ü kur ya da dosyayı göster: npx avlu init --css src/index.css`)
+    fail(`İçinde @import 'tailwindcss' olan CSS dosyası bulunamadı.\nTailwind CSS 4'ü kur ya da dosyayı göster: npx avlu-kit init --css src/index.css`)
   }
   const text = read(css)
-  if (/@import\s+['"]avlu\/styles\.css['"]/.test(text)) {
+  if (/@import\s+['"]avlu-kit\/styles\.css['"]/.test(text)) {
     say(`✓ ${relative(cwd, css)} zaten hazır`)
   } else {
     if (!IMPORT.test(text)) fail(`${relative(cwd, css)} içinde @import 'tailwindcss' satırı yok.`)
-    writeFileSync(css, text.replace(IMPORT, (m) => `${m}\n@import 'avlu/styles.css';\n@import 'avlu/fonts.css';`))
+    writeFileSync(css, text.replace(IMPORT, (m) => `${m}\n@import 'avlu-kit/styles.css';\n@import 'avlu-kit/fonts.css';`))
     say(`✓ ${relative(cwd, css)} dosyasına avlu stilleri eklendi`)
   }
   syncClaude()
   say("✓ Claude skill'leri ve tasarım kuralları .claude/ altına kopyalandı, CLAUDE.md güncellendi")
   say(`
 Son adım: uygulamanın köküne AvluProvider ekle.
-  import { AvluProvider } from 'avlu'
+  import { AvluProvider } from 'avlu-kit'
   <AvluProvider>…</AvluProvider>
 
-Bölümleri görmek için: npx avlu list`)
+Bölümleri görmek için: npx avlu-kit list`)
 }
 
 const locate = (name) => {
@@ -114,9 +114,9 @@ function withDependencies(file, seen = new Set()) {
 function add() {
   const force = flag('force')
   const dir = resolve(cwd, option('dir') ?? (existsSync(join(cwd, 'src')) ? 'src/components/avlu' : 'components/avlu'))
-  if (!args.length) fail('Ne ekleneceğini yaz: npx avlu add hero pricing\nTam liste: npx avlu list')
+  if (!args.length) fail('Ne ekleneceğini yaz: npx avlu-kit add hero pricing\nTam liste: npx avlu-kit list')
   const unknown = args.filter((a) => !locate(a))
-  if (unknown.length) fail(`Bulunamadı: ${unknown.join(', ')}\nTam liste: npx avlu list`)
+  if (unknown.length) fail(`Bulunamadı: ${unknown.join(', ')}\nTam liste: npx avlu-kit list`)
   const files = new Set()
   for (const name of args) withDependencies(locate(name), files)
   let icons = false
@@ -143,14 +143,14 @@ function list() {
     say(`\n${title}`)
     for (const [name, text] of Object.entries(registry[kind])) say(`  ${name.padEnd(15)} ${text}`)
   }
-  say('\nEklemek için: npx avlu add <ad>')
+  say('\nEklemek için: npx avlu-kit add <ad>')
 }
 
 const help = `avlu: React ve Tailwind CSS için tasarım kiti
 
-  npx avlu init [--css <dosya>]           Stilleri, skill'leri ve kuralları projeye bağlar. Güncelleme sonrası yeniden çalıştır.
-  npx avlu list                           Bölümleri ve örnek sayfaları listeler
-  npx avlu add <ad…> [--dir <klasör>]     Bölümü projeye kopyalar. Var olan dosyaya dokunmaz; ezmek için --force`
+  npx avlu-kit init [--css <dosya>]           Stilleri, skill'leri ve kuralları projeye bağlar. Güncelleme sonrası yeniden çalıştır.
+  npx avlu-kit list                           Bölümleri ve örnek sayfaları listeler
+  npx avlu-kit add <ad…> [--dir <klasör>]     Bölümü projeye kopyalar. Var olan dosyaya dokunmaz; ezmek için --force`
 
 if (command === 'init') init()
 else if (command === 'add') add()

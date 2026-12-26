@@ -1,7 +1,7 @@
 import {
   Accordion, Badge, Button, Card, Checkbox, Dialog, DialogClose, EmptyState, ErrorState, Field, Input, Menu, Popover, Section, Select, Skeleton, StatRow,
   Switch, Tabs, Term, Textarea, TextLink, Tooltip, useConfirm, useToast, type Density,
-} from 'avlu'
+} from 'avlu-kit'
 import { Copy, Inbox, Pencil, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 

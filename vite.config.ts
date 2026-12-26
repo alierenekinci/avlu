@@ -9,6 +9,6 @@ export default defineConfig({
   root: 'playground',
   base: './',
   plugins: [react(), tailwindcss()],
-  resolve: { alias: [{ find: /^avlu$/, replacement: local('./src/index.ts') }] },
+  resolve: { alias: [{ find: /^avlu-kit$/, replacement: local('./src/index.ts') }] },
   build: { outDir: local('./dist-site'), emptyOutDir: true },
 })

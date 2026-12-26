@@ -1,4 +1,4 @@
-import { Accordion, type AccordionEntry } from 'avlu'
+import { Accordion, type AccordionEntry } from 'avlu-kit'
 import type { ReactNode } from 'react'
 
 /** Soruları müşterinin ağzından, cevabı ilk cümlede ver. */

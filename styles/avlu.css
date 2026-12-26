@@ -1,6 +1,6 @@
 /*
  * avlu: tek stil girişi. Projenin CSS dosyasında `@import 'tailwindcss';` satırından sonra gelir:
- *   @import 'avlu/styles.css';
+ *   @import 'avlu-kit/styles.css';
  * Aşağıdaki @source sayesinde Tailwind, node_modules içindeki avlu sınıflarını da tarar.
  */
 @source '../dist';

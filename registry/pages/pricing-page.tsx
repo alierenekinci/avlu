@@ -1,5 +1,5 @@
 'use client'
-import { Button, Section, SectionHeading, TextLink } from 'avlu'
+import { Button, Section, SectionHeading, TextLink } from 'avlu-kit'
 import { Compare } from '../sections/compare'
 import { Faq } from '../sections/faq'
 import { Footer } from '../sections/footer'

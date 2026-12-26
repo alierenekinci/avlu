@@ -1,5 +1,5 @@
 'use client'
-import { Button, cn, Sheet, useLabels } from 'avlu'
+import { Button, cn, Sheet, useLabels } from 'avlu-kit'
 import { useState, type ReactNode } from 'react'
 
 export interface NavbarProps {

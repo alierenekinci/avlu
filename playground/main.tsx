@@ -1,4 +1,4 @@
-import { AvluProvider, Button } from 'avlu'
+import { AvluProvider, Button } from 'avlu-kit'
 import { Moon, Sun } from 'lucide-react'
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
