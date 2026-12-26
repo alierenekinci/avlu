@@ -10,11 +10,11 @@ React 19, Tailwind CSS 4, Node.js 20.19 ya da üstü. Vite ve Next.js ile çalı
 ## Kurulum
 
 ```bash
-npm i github:alierenekinci/avlu
+npm i avlu
 npx avlu init
 ```
 
-Repo özel olduğu için GitHub erişimi olan bir hesapla çalıştır. `init` şunları yapar:
+`init` şunları yapar:
 
 - Tailwind CSS dosyana avlu stillerini ekler
 - Claude skill'lerini ve tasarım kurallarını `.claude/` altına kopyalar
@@ -47,7 +47,7 @@ Claude Code ile: "Bu marka için tanıtım sayfası yap" demen yeterli; `avlu-bu
 ## Güncelleme
 
 ```bash
-npm i github:alierenekinci/avlu
+npm i avlu@latest
 npx avlu init                 # skill ve kuralları yeniler
 ```
 
@@ -69,3 +69,16 @@ npm run test:install   # paketi boş Vite ve Next.js projelerine kurup derler
 ```
 
 Testler Chromium ister: `npx playwright install chromium`. Kurulu bir tarayıcı için `CHROMIUM_PATH` değişkenini ver.
+
+## Yeni sürüm
+
+```bash
+npm version minor      # patch, minor ya da major; etiketi de atar
+git push --follow-tags
+```
+
+`v*` etiketi gelince GitHub Actions testleri çalıştırır ve npm'e yükler. Parola ya da anahtar saklanmaz (npm trusted publishing).
+
+## Lisans
+
+[Apache 2.0](LICENSE). Örnek sayfalardaki Kandil ve Defter kurgusaldır.

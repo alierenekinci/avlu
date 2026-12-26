@@ -1,9 +1,26 @@
 {
   "name": "avlu",
   "version": "0.1.0",
-  "private": true,
   "description": "React ve Tailwind CSS için tasarım kiti: bileşenler, sayfa bölümleri, tasarım kuralları ve Claude skill'leri",
-  "license": "UNLICENSED",
+  "keywords": [
+    "react",
+    "tailwindcss",
+    "tailwind",
+    "components",
+    "design-system",
+    "ui",
+    "base-ui",
+    "claude",
+    "turkish"
+  ],
+  "homepage": "https://github.com/alierenekinci/avlu#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alierenekinci/avlu.git"
+  },
+  "bugs": "https://github.com/alierenekinci/avlu/issues",
+  "author": "Ali Eren Ekinci",
+  "license": "Apache-2.0",
   "type": "module",
   "sideEffects": [
     "*.css"
@@ -41,7 +58,8 @@
     "test": "node --test tests/unit/*.test.mjs",
     "test:e2e": "playwright test",
     "test:install": "node tests/install.mjs",
-    "check": "npm run typecheck && npm run test && npm run build && npm run test:e2e"
+    "check": "npm run typecheck && npm run test && npm run build && npm run test:e2e",
+    "prepublishOnly": "npm run typecheck && npm test"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -50,6 +68,11 @@
     "clsx": "^2.1.1",
     "lucide-react": "^1.96.0",
     "tailwind-merge": "^3.7.3"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwindcss": "^4.0.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -64,5 +87,8 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
