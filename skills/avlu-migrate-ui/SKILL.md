@@ -1,0 +1,39 @@
+---
+name: avlu-migrate-ui
+description: Var olan bir React ekranını avlu kitine taşır, davranışı değiştirmeden. Kullanıcı "bu ekranı avlu'ya geçir", "eski arayüzü taşı", "shadcn'den geç" ya da "bileşenleri kitle değiştir" dediğinde kullan.
+---
+
+# Ekran taşı
+
+Bir seferde **tek ekran**. İşlev, metin ve adresler aynı kalır; yeni özellik ekleme.
+
+## 1. Hazırlık
+
+- Ayrı dalda çalış. Projenin kendi CLAUDE.md kuralları önce gelir.
+- React 19 ve Tailwind CSS 4 gerekir. Eskiyse dur, yükseltmeyi ayrı iş olarak öner.
+- Ekranın testlerini çalıştır ve sonucu not et. Mümkünse önceki halin 390 ve 1280 px görüntüsünü al.
+- `npx avlu init` çalıştır. Projede aynı adlı token'lar varsa (`--color-accent`, `--color-surface`, `--color-ink`, `--color-line` gibi) taşınmamış ekranların rengi değişir: çakışanları bul, kullanıcıya göster ve nasıl ilerleneceğini sor.
+
+## 2. Eşle
+
+| Eski | avlu |
+|---|---|
+| `<button className="…">` | `Button` |
+| `<input>`, etiket, hata metni | `Field` + `Input` |
+| Elle yazılmış açılır liste, dışarı tıklama kodu | `Menu`, `Popover`, `Select` |
+| `window.confirm`, özel onay penceresi | `useConfirm` |
+| Tablo + arama + sıralama | `DataTable` |
+| Üst çubuk, kenar çubuğu | `AppShell` |
+| Gri kutu, "Yükleniyor…" | `Skeleton`, `EmptyState`, `ErrorState` |
+| `text-[13px]`, `text-[12.5px]` | `text-small`, `text-caption` |
+| Soluk gri metin | `text-ink-2` |
+
+Radix'ten geçerken: `asChild` yerine `render={<Bileşen />}`, `data-[state=open]` yerine `data-open`.
+Karşılığı olmayan özel parçayı zorlama; olduğu gibi bırak ve listele.
+
+## 3. Bitir
+
+- Aynı testler geçiyor. Kırılan test davranış değişikliği gösteriyorsa testi değil kodu düzelt.
+- Klavye kısayolları ve adres parametreleri çalışıyor.
+- Artık kullanılmayan bileşeni silmeden önce başka yerde kullanılmadığını doğrula.
+- Kullanıcıya yaz: neler değişti, neler bilerek bırakıldı, önceki ve sonraki görüntü.

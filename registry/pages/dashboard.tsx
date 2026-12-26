@@ -1,0 +1,197 @@
+'use client'
+import {
+  AppShell, Badge, Button, CommandSearch, DataTable, Dialog, DialogClose, EmptyState, Field, Input, Menu, PageHeader, Panel, Select, SidePanel, StatRow,
+  Switch, Tabs, Term, useConfirm, useToast, type Column,
+} from 'avlu'
+import { Boxes, ClipboardList, Ellipsis, LayoutDashboard, Plus, Settings, Trash2, Truck, Users } from 'lucide-react'
+import { useMemo, useState, type FormEvent } from 'react'
+import { day, money, orders as initial, STATUS, weekly, type Order, type OrderStatus } from './orders-data'
+import { RevenueChart } from './revenue-chart'
+
+/** Örnek uygulama ekranı: küçük bir atölyenin sipariş paneli. Veriler kurgusaldır. */
+
+type Filter = 'hepsi' | OrderStatus
+
+function NewOrder({ onCreate }: { onCreate: (customer: string, item: string) => void }) {
+  const [open, setOpen] = useState(false)
+  const [customer, setCustomer] = useState('')
+  const [item, setItem] = useState<string>('Meşe sehpa')
+  const [error, setError] = useState('')
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    if (!customer.trim()) { setError('Müşteri adını yaz.'); return }
+    onCreate(customer.trim(), item)
+    setOpen(false)
+    setCustomer('')
+  }
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(o) => { setOpen(o); setError('') }}
+      trigger={<Button><Plus aria-hidden />Sipariş ekle</Button>}
+      title="Sipariş ekle"
+      description="Adet ve fiyatı sipariş açıldıktan sonra girebilirsin."
+      footer={
+        <>
+          <DialogClose render={<Button variant="soft" />}>Vazgeç</DialogClose>
+          <Button type="submit" form="yeni-siparis">Sipariş ekle</Button>
+        </>
+      }
+    >
+      <form id="yeni-siparis" noValidate onSubmit={submit} className="space-y-4">
+        <Field label="Müşteri" required error={error}>
+          <Input value={customer} autoComplete="organization" onChange={(e) => { setCustomer(e.target.value); setError('') }} />
+        </Field>
+        <Field label="Ürün">
+          <Select value={item} onValueChange={setItem} options={['Meşe sehpa', 'Ceviz raf', 'Bar taburesi', 'Askılık'].map((v) => ({ value: v, label: v }))} />
+        </Field>
+      </form>
+    </Dialog>
+  )
+}
+
+export function DashboardPage() {
+  const toast = useToast()
+  const [confirm, confirmDialog] = useConfirm()
+  const [orders, setOrders] = useState(initial)
+  const [filter, setFilter] = useState<Filter>('hepsi')
+  const [selected, setSelected] = useState<Order | null>(null)
+  const [panelOpen, setPanelOpen] = useState(false)
+
+  const count = (s: OrderStatus) => orders.filter((o) => o.status === s).length
+  const rows = useMemo(() => (filter === 'hepsi' ? orders : orders.filter((o) => o.status === filter)), [orders, filter])
+  const show = (o: Order) => { setSelected(o); setPanelOpen(true) }
+  const setStatus = (o: Order, status: OrderStatus) => {
+    setOrders((all) => all.map((x) => (x.id === o.id ? { ...x, status } : x)))
+    setSelected((s) => (s?.id === o.id ? { ...s, status } : s))
+    toast({ title: `${o.id}: ${STATUS[status].label.toLocaleLowerCase('tr-TR')}`, tone: 'ok' })
+  }
+  const remove = async (o: Order) => {
+    const ok = await confirm({ title: `${o.id} silinsin mi?`, description: `${o.customer} siparişi listeden kalkar. Bu işlem geri alınamaz.`, action: 'Siparişi sil', danger: true })
+    if (!ok) return
+    setOrders((all) => all.filter((x) => x.id !== o.id))
+    setPanelOpen(false)
+    toast({ title: `${o.id} silindi`, tone: 'ok' })
+  }
+
+  const columns: Column<Order>[] = [
+    { id: 'no', header: 'Sipariş', sortValue: (o) => o.id, cell: (o) => <button type="button" onClick={() => show(o)} className="cursor-pointer rounded-sm font-medium text-accent hover:underline hover:underline-offset-4 pointer-coarse:min-h-11">{o.id}</button> },
+    { id: 'musteri', header: 'Müşteri', sortValue: (o) => o.customer, cell: (o) => o.customer },
+    { id: 'urun', header: 'Ürün', hideBelow: 'lg', cell: (o) => `${o.quantity} × ${o.item}` },
+    { id: 'sehir', header: 'Şehir', hideBelow: 'lg', sortValue: (o) => o.city, cell: (o) => <span className="text-ink-2">{o.city}</span> },
+    { id: 'teslim', header: 'Teslim', hideBelow: 'md', align: 'end', sortValue: (o) => o.due, cell: (o) => day(o.due) },
+    { id: 'tutar', header: 'Tutar', hideBelow: 'md', align: 'end', sortValue: (o) => o.total, cell: (o) => money(o.total) },
+    { id: 'durum', header: 'Durum', cell: (o) => <Badge tone={STATUS[o.status].tone}>{STATUS[o.status].label}</Badge> },
+    {
+      id: 'islem', header: '', align: 'end', cell: (o) => (
+        <Menu
+          trigger={<Button variant="plain" size="icon-sm" aria-label={`${o.id} işlemleri`}><Ellipsis aria-hidden /></Button>}
+          items={[
+            { label: 'Kargoya ver', icon: <Truck aria-hidden />, disabled: o.status === 'kargoda' || o.status === 'teslim', onSelect: () => setStatus(o, 'kargoda') },
+            { label: 'Sil', icon: <Trash2 aria-hidden />, danger: true, separated: true, onSelect: () => void remove(o) },
+          ]}
+        />
+      ),
+    },
+  ]
+
+  return (
+    <AppShell
+      brand="Defter"
+      brandMark={<span className="grid size-8 place-items-center rounded-field bg-accent text-small font-semibold text-accent-ink" aria-hidden>D</span>}
+      navLabel="Ana menü"
+      nav={[
+        { items: [
+          { label: 'Genel bakış', icon: <LayoutDashboard aria-hidden />, current: true, href: '#' },
+          { label: 'Siparişler', icon: <ClipboardList aria-hidden />, href: '#siparisler', badge: count('hazirlaniyor') },
+          { label: 'Stok', icon: <Boxes aria-hidden />, href: '#' },
+          { label: 'Müşteriler', icon: <Users aria-hidden />, href: '#' },
+        ] },
+        { label: 'Hesap', items: [{ label: 'Ayarlar', icon: <Settings aria-hidden />, href: '#' }] },
+      ]}
+      search={(narrow) => (
+        <CommandSearch
+          narrow={narrow}
+          placeholder="Sipariş, müşteri ya da şehir ara"
+          items={orders.map((o) => ({ id: o.id, label: `${o.id} ${o.customer}`, hint: o.item, keywords: o.city, icon: <ClipboardList aria-hidden />, onSelect: () => show(o) }))}
+        />
+      )}
+      panel={
+        <SidePanel open={panelOpen && selected !== null} onOpenChange={setPanelOpen} title={selected?.id}>
+          {selected && (
+            <div className="space-y-5 text-small">
+              <Badge tone={STATUS[selected.status].tone}>{STATUS[selected.status].label}</Badge>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3">
+                {[['Müşteri', selected.customer], ['Şehir', selected.city], ['Ürün', `${selected.quantity} × ${selected.item}`], ['Teslim', day(selected.due)], ['Tutar', money(selected.total)]].map(([k, v]) => (
+                  <div key={k} className="contents"><dt className="text-ink-2">{k}</dt><dd className="text-right font-medium">{v}</dd></div>
+                ))}
+              </dl>
+              <div className="border-y border-line py-1"><Switch defaultChecked>Müşteriye haber ver</Switch></div>
+              <div className="flex flex-col gap-2">
+                <Button disabled={selected.status === 'teslim'} onClick={() => setStatus(selected, 'teslim')}>Teslim edildi olarak işaretle</Button>
+                <Button variant="soft" className="text-danger" onClick={() => void remove(selected)}>Siparişi sil</Button>
+              </div>
+            </div>
+          )}
+        </SidePanel>
+      }
+    >
+      <div className="space-y-5">
+        <PageHeader
+          title="Genel bakış"
+          description="26 Aralık 2026, Cumartesi"
+          actions={<NewOrder onCreate={(customer, item) => {
+            const id = `S-${1065 + orders.length - initial.length}`
+            setOrders((all) => [{ id, customer, city: '–', item, quantity: 1, total: 0, status: 'hazirlaniyor', due: '2027-01-08' }, ...all])
+            setFilter('hepsi')
+            toast({ title: `${id} eklendi`, tone: 'ok' })
+          }} />}
+        />
+        <StatRow
+          items={[
+            { label: 'Bu haftaki ciro', value: '148 bin TL', change: 'Geçen haftadan %15 fazla', tone: 'ok' },
+            { label: 'Hazırlanan sipariş', value: count('hazirlaniyor') },
+            { label: 'Kargodaki sipariş', value: count('kargoda') },
+            { label: <Term definition="Teslim tarihi geçtiği halde kargoya verilmemiş siparişler.">Geciken sipariş</Term>, value: count('gecikti'), change: 'Önce bunlara bak', tone: 'danger' },
+          ]}
+        />
+        <Panel title="Haftalık ciro" note="Teslim edilen siparişlerin KDV hariç toplamı, son 12 hafta.">
+          <RevenueChart data={weekly} />
+        </Panel>
+        <div id="siparisler">
+          <Panel
+            flush
+            title="Siparişler"
+            actions={
+              <Tabs<Filter>
+                label="Duruma göre süz"
+                value={filter}
+                onValueChange={setFilter}
+                className="max-w-full"
+                items={[
+                  { value: 'hepsi', label: 'Hepsi' },
+                  { value: 'hazirlaniyor', label: 'Hazırlanan' },
+                  { value: 'kargoda', label: 'Kargoda' },
+                  { value: 'gecikti', label: 'Geciken' },
+                ]}
+              />
+            }
+          >
+            <DataTable
+              key={filter}
+              label="Siparişler"
+              columns={columns}
+              rows={rows}
+              rowKey={(o) => o.id}
+              step={12}
+              empty={<EmptyState title="Bu durumda sipariş yok">Başka bir durum seç ya da yeni sipariş ekle.</EmptyState>}
+            />
+          </Panel>
+        </div>
+      </div>
+      {confirmDialog}
+    </AppShell>
+  )
+}
+
+export default DashboardPage

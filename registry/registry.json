@@ -1,0 +1,22 @@
+{
+  "sections": {
+    "navbar": "Üst çubuk; telefonda tam ekran menü",
+    "hero": "Yazılım ve hizmet için açılış",
+    "product-hero": "Ürün açılışı: dev ad, tek cümle, ürünün kendisi",
+    "sticky-scroll": "Kaydırma anlatımı: görsel sabit, metin akar",
+    "bento-grid": "Farklı boyda özellik kutuları",
+    "feature-row": "Metin ve görsel yan yana",
+    "stats": "Ölçülmüş değerler listesi",
+    "gallery": "Yana kaydırılan görseller",
+    "compare": "Model ya da plan karşılaştırma tablosu",
+    "pricing": "Planlar, aylık/yıllık seçimi",
+    "faq": "Sık sorulanlar",
+    "footer": "Alt bilgi ve dipnotlar"
+  },
+  "pages": {
+    "product": "Örnek: ürün tanıtım sayfası (Kandil)",
+    "saas": "Örnek: yazılım ana sayfası (Defter)",
+    "pricing-page": "Örnek: fiyatlandırma sayfası",
+    "dashboard": "Örnek: sipariş paneli"
+  }
+}

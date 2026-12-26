@@ -1,0 +1,228 @@
+/*
+ * avlu: tek stil girişi. Projenin CSS dosyasında `@import 'tailwindcss';` satırından sonra gelir:
+ *   @import 'avlu/styles.css';
+ * Aşağıdaki @source sayesinde Tailwind, node_modules içindeki avlu sınıflarını da tarar.
+ */
+@source '../dist';
+
+/* ---------- Token'lar: değiştirilecek tek yer. Projede :root içinde ezilir. ---------- */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  --avlu-ground: #fbfcfc;
+  --avlu-surface: #ffffff;
+  --avlu-sunken: #eef2f2;
+  --avlu-line: #dbe2e2;
+  --avlu-line-strong: #7f8d8f;
+  --avlu-ink: #10191b;
+  --avlu-ink-2: #536063;
+
+  --avlu-accent: #0b6b72;
+  --avlu-accent-hover: #08565c;
+  --avlu-accent-ink: #ffffff;
+  --avlu-accent-soft: #e0f0f0;
+
+  --avlu-ok: #1f6f43;
+  --avlu-ok-soft: #e2f3e9;
+  --avlu-warn: #835300;
+  --avlu-warn-soft: #fdf0d3;
+  --avlu-danger: #b3261e;
+  --avlu-danger-soft: #fde9e7;
+
+  --avlu-shadow-float: 0 1px 2px rgb(16 25 27 / 0.06), 0 12px 32px -8px rgb(16 25 27 / 0.18);
+  --avlu-scrim: rgb(16 25 27 / 0.36);
+}
+
+.dark,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --avlu-ground: #0c1113;
+  --avlu-surface: #151c1e;
+  --avlu-sunken: #070b0c;
+  --avlu-line: #283335;
+  --avlu-line-strong: #6f8083;
+  --avlu-ink: #edf3f3;
+  --avlu-ink-2: #9dacae;
+
+  --avlu-accent: #5cc2c8;
+  --avlu-accent-hover: #82d5d9;
+  --avlu-accent-ink: #04191b;
+  --avlu-accent-soft: #12373a;
+
+  --avlu-ok: #6fd09a;
+  --avlu-ok-soft: #12301f;
+  --avlu-warn: #e9b65a;
+  --avlu-warn-soft: #362708;
+  --avlu-danger: #ff9a90;
+  --avlu-danger-soft: #3f1714;
+
+  --avlu-shadow-float: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -8px rgb(0 0 0 / 0.6);
+  --avlu-scrim: rgb(0 0 0 / 0.6);
+}
+
+/*
+ * Yoğunluk. Rahat (varsayılan): tanıtım sayfaları. Sıkı: uygulama ekranları.
+ * Aynı bileşen iki ortamda da çalışır; yalnız ölçüler değişir.
+ */
+:root,
+[data-density='comfortable'] {
+  --avlu-control: 2.75rem;
+  --avlu-control-sm: 2.25rem;
+  --avlu-control-x: 1.375rem;
+  --avlu-radius-button: 999px;
+  --avlu-radius-field: 0.75rem;
+  --avlu-radius-panel: 1.5rem;
+  --avlu-panel: clamp(1.25rem, 0.9rem + 1.6vw, 2rem);
+  --avlu-text-body: 1.0625rem;
+  --avlu-text-small: 0.9375rem;
+}
+
+[data-density='compact'] {
+  --avlu-control: 2.25rem;
+  --avlu-control-sm: 1.875rem;
+  --avlu-control-x: 0.875rem;
+  --avlu-radius-button: 0.5rem;
+  --avlu-radius-field: 0.5rem;
+  --avlu-radius-panel: 0.75rem;
+  --avlu-panel: 1rem;
+  --avlu-text-body: 0.9375rem;
+  --avlu-text-small: 0.875rem;
+}
+
+/* Parmakla kullanılan ekranda hiçbir kontrol 44 px'in altına inmez. */
+@media (pointer: coarse) {
+  :root,
+  [data-density] {
+    --avlu-control: 2.75rem;
+    --avlu-control-sm: 2.75rem;
+  }
+}
+
+/* ---------- Tailwind eşlemesi ---------- */
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Inter', 'Segoe UI', system-ui, sans-serif;
+
+  --ease-avlu: cubic-bezier(0.32, 0.72, 0, 1);
+  --container-page: 70rem;
+  --container-wide: 90rem;
+  --container-read: 42rem;
+}
+
+@theme inline {
+  --color-ground: var(--avlu-ground);
+  --color-surface: var(--avlu-surface);
+  --color-sunken: var(--avlu-sunken);
+  --color-line: var(--avlu-line);
+  --color-line-strong: var(--avlu-line-strong);
+  --color-ink: var(--avlu-ink);
+  --color-ink-2: var(--avlu-ink-2);
+  --color-accent: var(--avlu-accent);
+  --color-accent-hover: var(--avlu-accent-hover);
+  --color-accent-ink: var(--avlu-accent-ink);
+  --color-accent-soft: var(--avlu-accent-soft);
+  --color-ok: var(--avlu-ok);
+  --color-ok-soft: var(--avlu-ok-soft);
+  --color-warn: var(--avlu-warn);
+  --color-warn-soft: var(--avlu-warn-soft);
+  --color-danger: var(--avlu-danger);
+  --color-danger-soft: var(--avlu-danger-soft);
+  --color-scrim: var(--avlu-scrim);
+
+  /* Yazı ölçeği: 8 adım. Başka boyut yazılmaz (text-[13px] yok). */
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.4;
+  --text-small: var(--avlu-text-small);
+  --text-small--line-height: 1.45;
+  --text-body: var(--avlu-text-body);
+  --text-body--line-height: 1.55;
+  --text-lead: clamp(1.1875rem, 1.1rem + 0.45vw, 1.4375rem);
+  --text-lead--line-height: 1.45;
+  --text-lead--letter-spacing: -0.008em;
+  --text-title-3: clamp(1.25rem, 1.15rem + 0.5vw, 1.625rem);
+  --text-title-3--line-height: 1.25;
+  --text-title-3--letter-spacing: -0.014em;
+  --text-title-2: clamp(1.75rem, 1.4rem + 1.6vw, 2.75rem);
+  --text-title-2--line-height: 1.12;
+  --text-title-2--letter-spacing: -0.022em;
+  --text-title-1: clamp(2.375rem, 1.7rem + 3.1vw, 4.25rem);
+  --text-title-1--line-height: 1.05;
+  --text-title-1--letter-spacing: -0.03em;
+  --text-display: clamp(3.25rem, 1.6rem + 7.4vw, 8rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.042em;
+
+  --radius-button: var(--avlu-radius-button);
+  --radius-field: var(--avlu-radius-field);
+  --radius-panel: var(--avlu-radius-panel);
+  --shadow-float: var(--avlu-shadow-float);
+
+  --spacing-control: var(--avlu-control);
+  --spacing-control-sm: var(--avlu-control-sm);
+  --spacing-control-x: var(--avlu-control-x);
+  --spacing-panel: var(--avlu-panel);
+  --spacing-gutter: clamp(1.25rem, 0.6rem + 2.6vw, 3rem);
+  --spacing-section: clamp(5rem, 3.2rem + 7vw, 10rem);
+}
+
+@layer base {
+  html {
+    background: var(--avlu-ground);
+    color: var(--avlu-ink);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background: var(--avlu-ground);
+  }
+
+  /* Yerel tema (gece sahnesi gibi) yazı rengini de taşır. */
+  [data-theme] {
+    color: var(--avlu-ink);
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--avlu-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* ---------- Hareket ---------- */
+
+/*
+ * avlu-reveal: öğe görünür alana girerken belirir. Kaydırmaya bağlı CSS animasyonu;
+ * desteklemeyen tarayıcıda ve hareket azaltıldığında içerik doğrudan görünür.
+ */
+@keyframes avlu-reveal {
+  from { opacity: 0; transform: translateY(var(--avlu-reveal-y, 1.5rem)); }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .avlu-reveal {
+      animation: avlu-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 24%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-avlu],
+  [data-avlu] * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
