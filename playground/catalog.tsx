@@ -1,8 +1,9 @@
 import {
-  Accordion, Badge, Button, Card, Checkbox, Dialog, DialogClose, EmptyState, ErrorState, Field, Input, Menu, Popover, Section, Select, Skeleton, StatRow,
-  Switch, Tabs, Term, Textarea, TextLink, Tooltip, useConfirm, useToast, type Density,
+  Accordion, ActionBar, ActiveFilters, Badge, Button, Card, Checkbox, ChipGroup, Combobox, Dialog, DialogClose, EmptyState, ErrorState, Field, HeatMatrix, Input, MediaFrame, MediaItem, Menu,
+  Popover, Price, Rail, RangeTrack, Section, Segmented, Select, Skeleton, Slider, Sparkline, SpecList, StatRow,
+  Switch, Tabs, Term, Textarea, TextLink, ToggleButton, Tooltip, useConfirm, useToast, type Density, type MatrixSelection,
 } from 'avlu-kit'
-import { Copy, Inbox, Pencil, Trash2 } from 'lucide-react'
+import { Armchair, Copy, Inbox, LayoutGrid, List, Pencil, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
 const colors = ['ground', 'surface', 'sunken', 'line', 'line-strong', 'ink', 'ink-2', 'accent', 'accent-soft', 'ok', 'warn', 'danger']
@@ -17,6 +18,68 @@ function Block({ id, title, children }: { id: string; title: string; children: R
       <h2 className="text-body font-semibold">{title}</h2>
       <div className="min-w-0">{children}</div>
     </section>
+  )
+}
+
+const rooms = ['Salon', 'Mutfak', 'Çalışma odası', 'Balkon']
+const budgets = ['1.000 altı', '1.000-3.000', '3.000 üstü']
+const stock = [[4, 9, 2, null], [12, 18, 7, 5], [6, 3, 11, null]]
+
+/** Bir arama sayfasının parçaları birlikte: süzgeç, dağılım, sonuç, seçim. */
+function Finder() {
+  const [room, setRoom] = useState<string[]>(['Mutfak'])
+  const [cell, setCell] = useState<MatrixSelection>({ row: null, column: null })
+  const [view, setView] = useState<'kart' | 'liste'>('kart')
+  const [budget, setBudget] = useState(3000)
+  const [saved, setSaved] = useState(false)
+  const [added, setAdded] = useState<string[]>([])
+  const filters = room.map((r) => ({ id: r, label: r, onRemove: () => setRoom(room.filter((x) => x !== r)) }))
+  return (
+    <>
+      <div className="grid gap-8 lg:grid-cols-2">
+        <HeatMatrix
+          label="Oda ve bütçeye göre sandalye sayısı"
+          corner="Bütçe"
+          columns={rooms.map((label) => ({ label }))}
+          rows={budgets.map((label) => ({ label, name: `${label} TL` }))}
+          cells={stock.map((r) => r.map((value) => (value === null ? null : { value, description: `${value} sandalye` })))}
+          selection={cell}
+          onSelectionChange={setCell}
+        />
+        <div className="min-w-0 space-y-5">
+          <ChipGroup legend="Oda" value={room} onValueChange={setRoom} items={rooms.map((value, i) => ({ value, label: value, count: [22, 30, 20, 5][i] }))} />
+          <ActiveFilters items={filters} onClear={() => setRoom([])} />
+          <Segmented label="Görünüm" value={view} onValueChange={setView} items={[{ value: 'kart', label: 'Kart', icon: <LayoutGrid aria-hidden /> }, { value: 'liste', label: 'Liste', icon: <List aria-hidden /> }]} />
+          <Slider label="Bütçe" value={budget} onValueChange={setBudget} min={500} max={6000} step={100} format={(n) => `${n.toLocaleString('tr-TR')} TL`} />
+          <Combobox label="Elindekiler" placeholder="Ürün ara" onSelect={(v) => setAdded((a) => [...new Set([...a, v])])} groups={[{ label: 'Masalar', items: [{ value: 'Meşe masa', label: 'Meşe masa' }, { value: 'Çınar sehpa', label: 'Çınar sehpa', hint: 'küçük' }] }, { label: 'Raflar', items: [{ value: 'Işıklı raf', label: 'Işıklı raf' }] }]} />
+          {added.length > 0 && <p className="text-small">Eklendi: {added.join(', ')}</p>}
+        </div>
+      </div>
+      <Rail aria-label="Öneriler" className="mt-8">
+        {['Bar taburesi', 'Meşe sandalye'].map((title, i) => (
+          <li key={title}>
+            <MediaItem
+              href="#bulucu"
+              className="h-full"
+              media={<MediaFrame alt={title} className="size-18" fallback={<Armchair className="absolute inset-0 m-auto size-8 text-ink-2" aria-hidden />} />}
+              reason={i ? 'Uzun oturma' : 'Dar mutfak'}
+              title={title}
+              text={i ? 'Sırtlığı yüksek, kolçaksız.' : 'Tezgâhın altına girer.'}
+              meta={<Price size="sm" value={i ? '3.100 TL' : '2.300 TL'} previous={i ? undefined : '2.600 TL'} discount={i ? undefined : '%12 indirim'} />}
+            />
+          </li>
+        ))}
+      </Rail>
+      <div className="mt-8 grid gap-8 lg:grid-cols-2">
+        <RangeTrack label="Masa yükseklikleri" min={60} max={110} ticks={[60, 70, 80, 90, 100, 110]} ranges={[{ from: 72, to: 76, label: 'Yemek masası, 72-76 cm' }, { from: 90, to: 90, label: 'Tezgâh, 90 cm' }]} />
+        <div className="flex items-center gap-3 text-small text-ink-2"><Sparkline values={[2600, 2600, 2500, 2550, 2300]} />en düşük 2.300 TL, en yüksek 2.600 TL</div>
+      </div>
+      <SpecList className="mt-8" items={[{ term: 'Oturma yüksekliği', value: '65 cm', note: '90 cm tezgâh için uygun.' }, { term: 'Ağırlık', value: '4,2 kg' }, { term: 'Malzeme', value: 'Meşe' }]} />
+      <ActionBar className="mt-8">
+        <span className="text-small">1 ürün seçili</span>
+        <ToggleButton size="sm" pressed={saved} onPressedChange={setSaved} pressedLabel="Listemde">Listeme ekle</ToggleButton>
+      </ActionBar>
+    </>
   )
 }
 
@@ -95,6 +158,7 @@ export function Catalog() {
             <Button variant="soft" onClick={() => toast({ title: 'Değişiklikler kaydedildi', tone: 'ok' })}>Bildirim göster</Button>
           </div>
         </Block>
+        <Block id="bulucu" title="Bulma ve karşılaştırma"><Finder /></Block>
         <Block id="durum" title="Durumlar">
           <div className="flex flex-wrap gap-2"><Badge>Taslak</Badge><Badge tone="accent">Kargoda</Badge><Badge tone="ok">Teslim edildi</Badge><Badge tone="warn">Bekliyor</Badge><Badge tone="danger">Gecikti</Badge></div>
           <div className="mt-6 grid gap-4 lg:grid-cols-2">

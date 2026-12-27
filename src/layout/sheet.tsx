@@ -6,16 +6,21 @@ import { cn } from '../lib/cn.ts'
 import { useLabels } from '../lib/provider.tsx'
 import { Button } from '../primitives/button.tsx'
 
-/** Kenardan gelen panel: telefon menüsü ve dar ekrandaki yan panel. */
-export function Sheet({ open, onOpenChange, side, title, children }: {
+/** Kenardan gelen panel: telefon menüsü, süzgeçler ve kayıt ayrıntısı. */
+export function Sheet({ open, onOpenChange, side, size = 'sm', title, footer, children }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   /** `full`: telefonda tam ekran menü */
   side: 'left' | 'right' | 'full'
+  /** `lg`: uzun ayrıntı sayfası (680 px); telefonda alttan açılır */
+  size?: 'sm' | 'lg'
   title: ReactNode
+  /** Altta sabit duran eylemler */
+  footer?: ReactNode
   children: ReactNode
 }) {
   const t = useLabels()
+  const large = size === 'lg' && side !== 'full'
   return (
     <Base.Root open={open} onOpenChange={(o) => onOpenChange(o)}>
       <Base.Portal>
@@ -24,17 +29,20 @@ export function Sheet({ open, onOpenChange, side, title, children }: {
           data-avlu=""
           className={cn(
             'fixed inset-y-0 z-50 flex flex-col bg-surface text-ink shadow-float outline-none transition-[translate,opacity] duration-300 ease-avlu',
-            side !== 'full' && 'w-[min(22rem,calc(100vw-3rem))]',
+            side !== 'full' && !large && 'w-[min(22rem,calc(100vw-3rem))]',
             side === 'left' && 'left-0 data-ending-style:-translate-x-full data-starting-style:-translate-x-full',
             side === 'right' && 'right-0 data-ending-style:translate-x-full data-starting-style:translate-x-full',
             side === 'full' && 'inset-x-0 data-ending-style:-translate-y-4 data-ending-style:opacity-0 data-starting-style:-translate-y-4 data-starting-style:opacity-0',
+            large && 'w-[min(42.5rem,100vw)]',
+            large && 'max-sm:top-auto max-sm:h-[92dvh] max-sm:w-full max-sm:rounded-t-[1.5rem] max-sm:data-ending-style:translate-x-0 max-sm:data-ending-style:translate-y-full max-sm:data-starting-style:translate-x-0 max-sm:data-starting-style:translate-y-full',
           )}
         >
-          <div className="flex items-center justify-between gap-3 py-3 pr-3 pl-5">
-            <Base.Title className="text-body font-semibold">{title}</Base.Title>
+          <div className={cn('flex items-center justify-between gap-3 py-3 pr-3 pl-5', large && 'border-b border-line sm:pl-7')}>
+            <Base.Title className="min-w-0 truncate text-body font-semibold">{title}</Base.Title>
             <Base.Close render={<Button variant="plain" size="icon" />} aria-label={t.close}><X aria-hidden /></Base.Close>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-[max(1.5rem,env(safe-area-inset-bottom))]">{children}</div>
+          <div className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain px-3', footer ? 'pb-6' : 'pb-[max(1.5rem,env(safe-area-inset-bottom))]', large && 'px-5 pt-5 sm:px-7')}>{children}</div>
+          {footer && <div className={cn('flex gap-2 border-t border-line px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]', large && 'sm:px-7')}>{footer}</div>}
         </Base.Popup>
       </Base.Portal>
     </Base.Root>

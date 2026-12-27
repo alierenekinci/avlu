@@ -24,6 +24,28 @@ Canlı örnekler için `npm run dev`. Bütün prop'ların açıklaması editörd
 | `Badge`, `StatRow` | Durum ve ölçü | |
 | `Skeleton`, `EmptyState`, `ErrorState` | Durum ekranları | |
 
+## Bulma ve karşılaştırma
+
+Çok kayıtlı bir listeyi süzmek, karşılaştırmak ve seçmek için. Birlikte kullanımı: katalogdaki "Bulma ve karşılaştırma".
+
+| Bileşen | Ne için | Dikkat |
+|---|---|---|
+| `ChipGroup` | Süzgeç seçenekleri, yanında sonuç sayısı | `count: 0` olan gizlenir; tek seçim için `multiple={false}` |
+| `ActiveFilters` | Seçilmiş süzgeçleri kaldırma | Listenin hemen üstüne koy |
+| `Segmented` | 2-4 seçenekten biri | İçerik değiştiriyorsa `Tabs` |
+| `HeatMatrix` | İki boyutta dağılım ve seçim | Sayı da yazar; anlam yalnız renkte değil |
+| `Combobox` | Uzun listeden arayarak ekleme | Seçince alan boşalır |
+| `Slider` | Yaklaşık değer | `format` ile birimi yaz |
+| `MediaItem`, `MediaFrame` | Görselli kayıt | `fallback` zorunlu: kırık görsel kalmaz |
+| `Price` | Fiyat, önceki fiyat, indirim | Önceki fiyat gerçek olmalı |
+| `RangeTrack` | Aralıkların kapsamı ve boşluklar | `scale="log"` büyük aralıkta |
+| `Sparkline` | Satır içi eğilim | Yanına en düşük ve en yükseği yaz |
+| `SpecList` | Teknik özellikler | `note` terimi açıklar |
+| `ToggleButton` | Listeye ekle, takip et | |
+| `VideoEmbed` | YouTube videosu | Oynatılana kadar yalnız kapak görseli yüklenir |
+
+Çok sütunlu tabloda `DataTable` için `pinned` ver: ilk sütun ve başlık yerinde kalır.
+
 ## Düzen
 
 | Bileşen | Ne için |
@@ -33,7 +55,10 @@ Canlı örnekler için `npm run dev`. Bütün prop'ların açıklaması editörd
 | `Sidebar` | Yalnız menü listesi |
 | `PageHeader` | Ekran başlığı ve eylemleri |
 | `SidePanel` | Seçilen kaydın ayrıntısı |
-| `Sheet` | Kenardan gelen panel |
+| `Sheet` | Kenardan gelen panel; uzun ayrıntı için `size="lg"`, altta eylem için `footer` |
+| `FilterPanel` | Süzgeçler: geniş ekranda yerinde, telefonda tam ekran |
+| `Rail` | Telefonda kayan, genişte ızgara olan şerit |
+| `ActionBar` | Ekranın altında seçim özeti |
 | `CommandSearch` | Ctrl/⌘ + K ile arama |
 
 ## Hareket

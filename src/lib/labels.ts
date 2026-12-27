@@ -23,6 +23,12 @@ export interface AvluLabels {
   noResults: string
   cancel: string
   notifications: string
+  clearAll: string
+  removeFilter: (name: string) => string
+  previousPrice: string
+  playVideo: string
+  openList: string
+  activeFilters: string
 }
 
 export const tr: AvluLabels = {
@@ -49,6 +55,12 @@ export const tr: AvluLabels = {
   noResults: 'Sonuç yok.',
   cancel: 'Vazgeç',
   notifications: 'Bildirimler',
+  clearAll: 'Tümünü kaldır',
+  removeFilter: (n) => `${n} süzgecini kaldır`,
+  previousPrice: 'Önceki fiyat',
+  playVideo: 'Videoyu oynat',
+  openList: 'Listeyi aç',
+  activeFilters: 'Etkin süzgeçler',
 }
 
 export const en: AvluLabels = {
@@ -75,4 +87,10 @@ export const en: AvluLabels = {
   noResults: 'No results.',
   cancel: 'Cancel',
   notifications: 'Notifications',
+  clearAll: 'Clear all',
+  removeFilter: (n) => `Remove ${n} filter`,
+  previousPrice: 'Previous price',
+  playVideo: 'Play video',
+  openList: 'Open list',
+  activeFilters: 'Active filters',
 }

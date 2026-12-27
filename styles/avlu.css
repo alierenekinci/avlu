@@ -32,6 +32,9 @@
 
   --avlu-shadow-float: 0 1px 2px rgb(16 25 27 / 0.06), 0 12px 32px -8px rgb(16 25 27 / 0.18);
   --avlu-scrim: rgb(16 25 27 / 0.36);
+
+  /* Zemini beyaz çekilmiş ürün görselleri iki temada da beyazda durur. */
+  --avlu-media: #ffffff;
 }
 
 .dark,
@@ -129,6 +132,7 @@
   --color-danger: var(--avlu-danger);
   --color-danger-soft: var(--avlu-danger-soft);
   --color-scrim: var(--avlu-scrim);
+  --color-media: var(--avlu-media);
 
   /* Yazı ölçeği: 8 adım. Başka boyut yazılmaz (text-[13px] yok). */
   --text-caption: 0.8125rem;
