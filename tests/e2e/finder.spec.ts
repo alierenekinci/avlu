@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
 test.use({ viewport: { width: 1366, height: 900 } })
@@ -47,4 +48,9 @@ test('kaydırıcı değeri birimiyle söyler', async ({ page }) => {
   await slider.focus()
   await page.keyboard.press('ArrowRight')
   await expect(slider).toHaveAttribute('aria-valuetext', '3.100 TL')
+})
+
+test('görünen metin, ekran okuyucu adında geçer', async ({ page }) => {
+  const { violations } = await new AxeBuilder({ page }).withRules(['label-content-name-mismatch']).analyze()
+  expect(violations.flatMap((v) => v.nodes.map((n) => n.html))).toEqual([])
 })

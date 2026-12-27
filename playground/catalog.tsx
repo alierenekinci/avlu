@@ -42,7 +42,7 @@ function Finder() {
           corner="Bütçe"
           columns={rooms.map((label) => ({ label }))}
           rows={budgets.map((label) => ({ label, name: `${label} TL` }))}
-          cells={stock.map((r) => r.map((value) => (value === null ? null : { value, description: `${value} sandalye` })))}
+          cells={stock.map((r) => r.map((value) => (value === null ? null : { value, description: 'sandalye' })))}
           selection={cell}
           onSelectionChange={setCell}
         />

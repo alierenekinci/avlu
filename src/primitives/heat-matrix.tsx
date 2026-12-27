@@ -6,14 +6,14 @@ export interface MatrixCell {
   value: number
   /** Sayının altındaki kısa not */
   note?: string
-  /** Ekran okuyucu metni; satır ve sütun adının ardına eklenir */
+  /** Ekran okuyucuya sayı ve nottan sonra söylenir: "lens sayısı ve en ucuz fiyat" */
   description?: string
 }
 
 export interface MatrixAxis {
   label: string
   hint?: string
-  /** Kısa etiketin uzun hali (ekran okuyucu) */
+  /** Kısa etiketin uzun hali; ekran okuyucuya etiketle birlikte söylenir */
   name?: string
 }
 
@@ -21,6 +21,9 @@ export interface MatrixSelection {
   row: number | null
   column: number | null
 }
+
+/** Görünen metin adın içinde aynen geçer; yoksa sesle komut veren düğmeyi bulamaz. */
+const axisName = ({ label, hint, name }: MatrixAxis) => (!hint && name?.includes(label) ? name : [label, hint, name].filter(Boolean).join(' '))
 
 /**
  * İki boyutta dağılım: hangi kesişimde ne kadar kayıt var. Kutuya basınca kesişim, başlığa basınca satır ya da
@@ -51,7 +54,7 @@ export function HeatMatrix({ label, corner, columns, rows, cells, selection, onS
           <th scope="col" className="w-17 p-0"><span className="sr-only">{corner}</span></th>
           {columns.map((c, i) => (
             <th key={c.label} scope="col" className="p-0">
-              <button type="button" aria-pressed={selection.column === i && selection.row === null} aria-label={c.name ?? [c.label, c.hint].filter(Boolean).join(', ')} onClick={() => pick(null, i)} className={cn(head, 'min-h-11 px-0 py-1 text-center leading-tight tracking-tight')}>
+              <button type="button" aria-pressed={selection.column === i && selection.row === null} aria-label={axisName(c)} onClick={() => pick(null, i)} className={cn(head, 'min-h-11 px-0 py-1 text-center leading-tight tracking-tight')}>
                 {c.label}
                 {c.hint && <span className="block font-normal text-ink-2">{c.hint}</span>}
               </button>
@@ -63,7 +66,7 @@ export function HeatMatrix({ label, corner, columns, rows, cells, selection, onS
         {rows.map((r, j) => (
           <tr key={r.label}>
             <th scope="row" className="p-0">
-              <button type="button" aria-pressed={selection.row === j && selection.column === null} aria-label={r.name ?? r.label} onClick={() => pick(j, null)} className={cn(head, 'min-h-13 text-left leading-tight tracking-tight tabular-nums')}>{r.label}</button>
+              <button type="button" aria-pressed={selection.row === j && selection.column === null} aria-label={axisName(r)} onClick={() => pick(j, null)} className={cn(head, 'min-h-13 text-left leading-tight tracking-tight tabular-nums')}>{r.label}</button>
             </th>
             {columns.map((c, i) => {
               const cell = cells[j]?.[i] ?? null
@@ -76,7 +79,7 @@ export function HeatMatrix({ label, corner, columns, rows, cells, selection, onS
                     <button
                       type="button"
                       aria-pressed={selection.row === j && selection.column === i}
-                      aria-label={`${c.name ?? c.label}, ${r.name ?? r.label}: ${cell.description ?? cell.value}`}
+                      aria-label={`${c.name ?? c.label}, ${r.name ?? r.label}: ${[cell.value, cell.note].filter((x) => x != null).join(' ')}${cell.description ? `${cell.note ? ',' : ''} ${cell.description}` : ''}`}
                       onClick={() => pick(j, i)}
                       style={{ '--k': `${Math.round(8 + (cell.value / max) * 36)}%` } as React.CSSProperties}
                       className={cn(
