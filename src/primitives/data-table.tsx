@@ -24,7 +24,7 @@ const hidden = { md: 'hidden @xl:table-cell', lg: 'hidden @3xl:table-cell' }
  * Veri tablosu: arama (Türkçe harf duyarsız), sıralama, açılan ayrıntı satırı, parça parça gösterim.
  * Sığmazsa yalnız tablo yatay kayar, sayfa kaymaz.
  */
-export function DataTable<T>({ columns, rows, rowKey, label, search, searchText, details, rowName, step = 50, empty, className }: {
+export function DataTable<T>({ columns, rows, rowKey, label, search, searchText, details, rowName, step = 50, empty, pinned, className }: {
   columns: Column<T>[]
   rows: T[]
   rowKey: (row: T) => string | number
@@ -40,6 +40,8 @@ export function DataTable<T>({ columns, rows, rowKey, label, search, searchText,
   /** İlk ve her "daha fazla" ile gösterilen satır */
   step?: number
   empty?: ReactNode
+  /** Çok sütunlu tablo: ilk sütun ve başlık yerinde kalır, tablo ekran boyunu aşmaz */
+  pinned?: boolean
   className?: string
 }) {
   const t = useLabels()
@@ -97,7 +99,7 @@ export function DataTable<T>({ columns, rows, rowKey, label, search, searchText,
           </span>
         </div>
       )}
-      <div className="relative overflow-x-auto focus-visible:-outline-offset-2" tabIndex={0} role="region" aria-label={label}>
+      <div className={cn('relative overflow-x-auto focus-visible:-outline-offset-2', pinned && 'max-h-[calc(100dvh-6rem)] overflow-y-auto')} tabIndex={0} role="region" aria-label={label}>
         <table className="w-full border-collapse text-small">
           <thead>
             <tr className="border-y border-line">
@@ -110,7 +112,7 @@ export function DataTable<T>({ columns, rows, rowKey, label, search, searchText,
                     key={c.id}
                     scope="col"
                     aria-sort={active ? (sort.desc ? 'descending' : 'ascending') : undefined}
-                    className={cn('px-3 py-2 font-medium whitespace-nowrap text-ink-2 first:pl-panel last:pr-panel', c.align === 'end' ? 'text-right' : 'text-left', c.hideBelow && hidden[c.hideBelow])}
+                    className={cn('px-3 py-2 font-medium whitespace-nowrap text-ink-2 first:pl-panel last:pr-panel', c.align === 'end' ? 'text-right' : 'text-left', c.hideBelow && hidden[c.hideBelow], pinned && 'sticky top-0 z-1 bg-surface', pinned && c === columns[0] && !details && 'left-0 z-2')}
                   >
                     {c.sortValue ? (
                       <button
@@ -151,7 +153,7 @@ export function DataTable<T>({ columns, rows, rowKey, label, search, searchText,
                       </td>
                     )}
                     {columns.map((c) => (
-                      <td key={c.id} className={cn('px-3 py-2.5 align-middle first:pl-panel last:pr-panel', c.align === 'end' && 'text-right tabular-nums', c.hideBelow && hidden[c.hideBelow], c.className)}>
+                      <td key={c.id} className={cn('px-3 py-2.5 align-middle first:pl-panel last:pr-panel', c.align === 'end' && 'text-right tabular-nums', c.hideBelow && hidden[c.hideBelow], pinned && 'whitespace-nowrap', pinned && c === columns[0] && !details && 'sticky left-0 z-1 max-w-[44vw] border-r border-line bg-surface whitespace-normal', c.className)}>
                         {c.cell(row)}
                       </td>
                     ))}
