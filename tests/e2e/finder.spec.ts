@@ -5,7 +5,7 @@ test.use({ viewport: { width: 1366, height: 900 } })
 test.beforeEach(async ({ page }) => { await page.goto('/?sayfa=katalog&yalin') })
 
 test('ısı haritası: kutu, satır ve sütun seçilir, tekrar basınca kalkar', async ({ page }) => {
-  const cell = page.getByRole('button', { name: 'Mutfak, 1.000-3.000 TL: 18 sandalye' })
+  const cell = page.getByRole('button', { name: 'Mutfak, 1.000-3.000 TL: 18 adet, sandalye' })
   await cell.click()
   await expect(cell).toHaveAttribute('aria-pressed', 'true')
   await cell.click()

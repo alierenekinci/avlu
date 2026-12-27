@@ -56,6 +56,7 @@ export function HeatMatrix({ label, corner, columns, rows, cells, selection, onS
             <th key={c.label} scope="col" className="p-0">
               <button type="button" aria-pressed={selection.column === i && selection.row === null} aria-label={axisName(c)} onClick={() => pick(null, i)} className={cn(head, 'min-h-11 px-0 py-1 text-center leading-tight tracking-tight')}>
                 {c.label}
+                {c.hint && ' '}
                 {c.hint && <span className="block font-normal text-ink-2">{c.hint}</span>}
               </button>
             </th>
@@ -88,6 +89,7 @@ export function HeatMatrix({ label, corner, columns, rows, cells, selection, onS
                       )}
                     >
                       <span className="text-body font-semibold tabular-nums">{cell.value}</span>
+                      {cell.note && ' '}
                       {cell.note && <span className="text-caption tracking-tight whitespace-nowrap">{cell.note}</span>}
                     </button>
                   )}

@@ -40,9 +40,9 @@ function Finder() {
         <HeatMatrix
           label="Oda ve bütçeye göre sandalye sayısı"
           corner="Bütçe"
-          columns={rooms.map((label) => ({ label }))}
+          columns={rooms.map((label) => ({ label, hint: 'oda' }))}
           rows={budgets.map((label) => ({ label, name: `${label} TL` }))}
-          cells={stock.map((r) => r.map((value) => (value === null ? null : { value, description: 'sandalye' })))}
+          cells={stock.map((r) => r.map((value) => (value === null ? null : { value, note: 'adet', description: 'sandalye' })))}
           selection={cell}
           onSelectionChange={setCell}
         />
