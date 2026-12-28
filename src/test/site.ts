@@ -1,60 +1,7 @@
-import { expect, test, type BrowserContext, type BrowserContextOptions, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { measure, type CheckId, type Finding } from './measure.ts'
-
-export interface Size {
-  width: number
-  height: number
-  touch?: boolean
-}
-
-/** Gerçek cihazlar ve Windows'ta %125-150 ölçekli dizüstüler. En çok kaçırılan bozulmalar 1024-1280 arasında çıkar. */
-export const SIZES: Record<string, Size> = {
-  'katlanır telefon': { width: 344, height: 882, touch: true },
-  'küçük telefon': { width: 360, height: 740, touch: true },
-  telefon: { width: 390, height: 844, touch: true },
-  'büyük telefon': { width: 412, height: 915, touch: true },
-  'yatay telefon': { width: 852, height: 393, touch: true },
-  tablet: { width: 744, height: 1133, touch: true },
-  'yatay tablet': { width: 1024, height: 768, touch: true },
-  'dizüstü %125': { width: 1152, height: 720 },
-  'dizüstü %150': { width: 1280, height: 720 },
-  dizüstü: { width: 1440, height: 900 },
-  masaüstü: { width: 1920, height: 1080 },
-}
-
-/** Tarayıcı içinde ölçülmeyen, testin kendisinin yaptığı denetimler */
-export type SiteCheckId = CheckId | 'erisim' | 'konsol' | 'dis-istek' | 'uzun-metin' | 'kayma' | 'odak' | 'pencere' | 'sayfa-basligi' | 'ayni-yer'
-
-/** Atlanan denetim ve nedeni. Nedeni yazmak zorunludur. */
-export type Skip = Partial<Record<SiteCheckId, string>>
-
-export interface SitePage {
-  /** Testin adında görünür: "Siparişler" */
-  name: string
-  path: string
-  /** Uygulama ekranı mı? Ekran sırası ve başlığın yeri de denetlenir */
-  app?: boolean
-  /** Sayfa hazır olunca görünen öğe. Verilmezse `h1` */
-  ready?: string
-  /** Denetimden önce yapılacaklar: giriş, sekme açma, süzgeç seçme */
-  prepare?: (page: Page) => Promise<unknown>
-  skip?: Skip
-}
-
-export interface SiteOptions {
-  pages: SitePage[]
-  sizes?: Record<string, Size>
-  /** Sitenin koyu teması yoksa `['light']` */
-  themes?: ('light' | 'dark')[]
-  /** Bütün sayfalarda atlananlar */
-  skip?: Skip
-  /** Projenin kendi renk değişkenleri: `['--marka-sari']` */
-  colors?: string[]
-  /** Aynı sitedeki bağlantılar tek tek açılıp denetlensin mi. Varsayılan: evet */
-  links?: boolean
-  /** Ekran görüntüsünü öncekiyle karşılaştırır. İlk çalıştırmada `--update-snapshots` ile kaydet */
-  screenshots?: boolean
-}
+import { consistencyTest } from './consistency.ts'
+import { context, open, report, SIZES, type Located, type SiteCheckId, type SiteOptions, type SitePage, type Size } from './shared.ts'
 
 export const FIT: CheckId[] = ['tasma', 'ekran-disi', 'kesik-metin', 'ust-uste', 'dokunma', 'yazi-boyu', 'giris-alani', 'izin']
 export const LOOK: CheckId[] = ['yazi-olcegi', 'kose', 'renk', 'satir', 'kaydirma']
@@ -69,43 +16,6 @@ export async function audit(page: Page, { checks = [...FIT, ...LOOK, ...STRUCTUR
 /** Bulgu varsa testi düşürür ve hepsini yazar: `await expectClean(page)`. */
 export async function expectClean(page: Page, options?: Parameters<typeof audit>[1]) {
   report((await audit(page, options)).map((f) => ({ ...f, at: '' })))
-}
-
-type Located = Finding & { at: string }
-
-/** Aynı bulgu birçok genişlikte çıkar; tek satırda toplanır. */
-function report(findings: Located[]) {
-  const lines = new Map<string, Set<string>>()
-  for (const f of findings) {
-    const key = `[${f.check}] ${f.where}: ${f.say}`
-    lines.set(key, (lines.get(key) ?? new Set()).add(f.at))
-  }
-  const text = [...lines].map(([line, at]) => `${line}${[...at].filter(Boolean).length ? `  (${[...at].join(', ')})` : ''}`).join('\n')
-  expect(text, 'avlu denetimi. Bilerek yapıldıysa sayfaya skip ya da öğeye data-avlu-izin="denetim: neden" yaz.').toBe('')
-}
-
-const context = (size: Size, theme: 'light' | 'dark' = 'light'): BrowserContextOptions => ({
-  viewport: { width: size.width, height: size.height },
-  hasTouch: size.touch ?? false,
-  isMobile: size.touch ?? false,
-  colorScheme: theme,
-  // Kaydırınca beliren içerik de ölçülsün; hareketin kendisi ayrı denetlenir.
-  reducedMotion: 'reduce',
-})
-
-async function open(c: BrowserContext, p: SitePage, theme: 'light' | 'dark' = 'light') {
-  const page = await c.newPage()
-  await page.addInitScript((t) => { try { localStorage.setItem('avlu:appearance', JSON.stringify({ theme: t })) } catch { /* depolama kapalı olabilir */ } }, theme)
-  await page.goto(p.path)
-  await page.locator(p.ready ?? 'h1').first().waitFor()
-  await page.waitForLoadState('networkidle', { timeout: 4000 }).catch(() => {}) // canlı bağlantı tutan sayfa hiç sessizleşmez
-  await p.prepare?.(page)
-  await page.evaluate(async (dark) => {
-    document.documentElement.classList.toggle('dark', dark)
-    await document.fonts.ready
-    await Promise.race([Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity && a.timeline instanceof DocumentTimeline).map((a) => a.finished.catch(() => {}))), new Promise((done) => setTimeout(done, 1500))])
-  }, theme === 'dark')
-  return page
 }
 
 /** Telefonu çevirmek ya da pencereyi daraltmak gibi: sayfa yeniden yüklenmez, düzen uyum sağlar. */
@@ -193,8 +103,14 @@ export function siteTests({ pages, sizes = SIZES, themes = ['light', 'dark'], sk
         const c = await browser.newContext(context(wide))
         const all: Located[] = []
         c.on('weberror', (e) => all.push({ check: 'konsol', where: 'sayfa', say: e.error().message, at: '' }))
-        // "Failed to load resource" hangi dosya olduğunu söylemez; adres konumda yazar.
-        c.on('console', (m) => { if (m.type() === 'error') all.push({ check: 'konsol', where: 'sayfa', say: `${m.text().slice(0, 300)}${m.text().startsWith('Failed to load') ? ` ${m.location().url}` : ''}`, at: '' }) })
+        c.on('console', (m) => {
+          if (m.type() !== 'error') return
+          // "Failed to load resource" hangi dosya olduğunu söylemez; adres konumda yazar. Başka sitenin görseli o an yanıt vermeyebilir; kırık görseli `gorsel` ayrıca arar.
+          const { url } = m.location()
+          const missing = m.text().startsWith('Failed to load resource')
+          if (missing && url && new URL(url).origin !== new URL(m.page()!.url()).origin) return
+          all.push({ check: 'konsol', where: 'sayfa', say: `${m.text().slice(0, 300)}${missing ? ` ${url}` : ''}`, at: '' })
+        })
         const outside = new Map<string, string>()
         c.on('request', (r) => {
           const kind = { script: 'betik', stylesheet: 'stil', font: 'yazı fontu' }[r.resourceType()]
@@ -320,36 +236,5 @@ export function siteTests({ pages, sizes = SIZES, themes = ['light', 'dark'], sk
     })
   }
 
-  test('sayfalar birbiriyle tutarlı: ayrı başlık, aynı yerleşim', async ({ browser }) => {
-    test.setTimeout(120_000)
-    const all: Located[] = []
-    const titles = new Map<string, string>()
-    for (const size of [wide, { width: 1024, height: 768 }]) {
-      const c = await browser.newContext(context(size))
-      const places: { name: string; title: number; menu: number | null }[] = []
-      for (const p of pages) {
-        const page = await open(c, p)
-        const title = await page.title()
-        if (size === wide && !('sayfa-basligi' in off(p))) {
-          if (titles.has(title)) all.push({ check: 'sayfa-basligi', where: p.name, say: `Sekme başlığı “${titles.get(title)}” ile aynı: “${title}”. Geçmişte ve sekmelerde ayırt edilemez.`, at: '' })
-          else titles.set(title, p.name)
-        }
-        if (p.app && !('ayni-yer' in off(p))) {
-          places.push({ name: p.name, ...(await page.evaluate(() => {
-            const h1 = [...document.querySelectorAll('main h1')].find((e) => e.checkVisibility())
-            const menu = [...document.querySelectorAll('nav [aria-current=page]')].find((e) => e.checkVisibility() && !e.closest('main'))?.closest('nav')
-            return { title: Math.round(h1?.getBoundingClientRect().left ?? -1), menu: menu ? Math.round(menu.getBoundingClientRect().top) : null }
-          })) })
-        }
-        await page.close()
-      }
-      const first = places[0]
-      for (const x of places.slice(1)) {
-        if (Math.abs(x.title - first!.title) > 1) all.push({ check: 'ayni-yer', where: x.name, say: `Ekran başlığı “${first!.name}” ekranına göre ${Math.abs(x.title - first!.title)} px yatay kaymış. Genişliği AppShell versin.`, at: String(size.width) })
-        if (x.menu !== null && first!.menu !== null && Math.abs(x.menu - first!.menu) > 1) all.push({ check: 'ayni-yer', where: x.name, say: `Menü “${first!.name}” ekranına göre ${Math.abs(x.menu - first!.menu)} px dikey kaymış.`, at: String(size.width) })
-      }
-      await c.close()
-    }
-    report(all)
-  })
+  consistencyTest(pages, off, wide)
 }
