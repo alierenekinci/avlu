@@ -1,6 +1,6 @@
 'use client'
-import { Button, ChipGroup, useLabels } from 'avlu-kit'
-import { ThumbsDown, ThumbsUp } from 'lucide-react'
+import { Button, ChipGroup, Field, Textarea, useLabels, useStored } from 'avlu-kit'
+import { ThumbsDown, ThumbsUp, X } from 'lucide-react'
 import { useState } from 'react'
 
 export interface FeedbackProps {
@@ -39,5 +39,50 @@ export function Feedback({ question, reasons, onSend, labels: l = defaults }: Fe
         </div>
       )}
     </div>
+  )
+}
+
+export interface ScoreQuestionProps {
+  /** Aynı soru bir kez sorulur; yanıtlayan ya da kapatan yeniden görmez */
+  id: string
+  /** "Defter'i bir atölyeye önerir misin?" */
+  question: string
+  /** 0 ve 10'un anlamı */
+  low?: string
+  high?: string
+  onSend: (answer: { score: number; note: string }) => void
+  labels?: { note: string; send: string; thanks: string }
+}
+
+const scoreLabels: NonNullable<ScoreQuestionProps['labels']> = { note: 'Bu puanın nedeni (isteğe bağlı)', send: 'Gönder', thanks: 'Teşekkürler, not aldık.' }
+
+/** 0-10 arası tek soru. Kullanıcı bir süre kullandıktan sonra ve işinin arasında değil, sonunda göster. */
+export function ScoreQuestion({ id, question, low = 'Hiç önermem', high = 'Kesinlikle öneririm', onSend, labels: l = scoreLabels }: ScoreQuestionProps) {
+  const t = useLabels()
+  const [closed, setClosed, ready] = useStored(`avlu:score:${id}`, false)
+  const [score, setScore] = useState<number | null>(null)
+  const [note, setNote] = useState('')
+  const [sent, setSent] = useState(false)
+  if (!ready || (closed && !sent)) return null
+  if (sent) return <p role="status" className="rounded-panel border border-line p-panel text-small">{l.thanks}</p>
+  return (
+    <section aria-label={question} className="max-w-xl rounded-panel border border-line bg-surface p-panel print:hidden">
+      <div className="flex items-start justify-between gap-3">
+        <p className="py-1 text-small font-medium">{question}</p>
+        <Button variant="plain" size="icon-sm" className="-mt-1 -mr-2 text-ink-2" aria-label={t.close} onClick={() => setClosed(true)}><X aria-hidden /></Button>
+      </div>
+      <div role="group" aria-label={question} className="mt-3 grid grid-cols-6 gap-1.5 sm:grid-cols-11">
+        {Array.from({ length: 11 }, (_, n) => (
+          <Button key={n} variant={score === n ? 'solid' : 'soft'} size="sm" className="px-0 tabular-nums" aria-pressed={score === n} onClick={() => setScore(n)}>{n}</Button>
+        ))}
+      </div>
+      <p className="mt-2 flex justify-between gap-4 text-caption text-ink-2"><span>0: {low}</span><span className="text-right">10: {high}</span></p>
+      {score !== null && (
+        <div className="mt-4 space-y-3">
+          <Field label={l.note}><Textarea rows={2} autoSize value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+          <Button size="sm" onClick={() => { onSend({ score, note: note.trim() }); setSent(true); setClosed(true) }}>{l.send}</Button>
+        </div>
+      )}
+    </section>
   )
 }

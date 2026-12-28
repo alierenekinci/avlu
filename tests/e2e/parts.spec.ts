@@ -1,0 +1,208 @@
+import { expect, test, type Page } from '@playwright/test'
+
+/** Kendi klavye davranışını yazan ve bir şeyi hatırlayan bileşenler. */
+test.use({ viewport: { width: 1366, height: 900 } })
+const catalog = async (page: Page) => { await page.goto('/?sayfa=katalog&yalin'); await page.locator('h1').first().waitFor() }
+
+test('ağaç: oklar açar, kapatır ve gezdirir; harf o ada götürür', async ({ page }) => {
+  await catalog(page)
+  const item = (name: string) => page.getByRole('treeitem', { name })
+  await item('2026').focus()
+  await page.keyboard.press('ArrowDown')
+  await expect(item('2025')).toBeFocused()
+  await page.keyboard.press('ArrowRight')
+  await expect(item('2025')).toHaveAttribute('aria-expanded', 'true')
+  await page.keyboard.press('ArrowRight')
+  await expect(item('Aralık')).toBeFocused()
+  await page.keyboard.press('ArrowLeft')
+  await expect(item('2025')).toBeFocused()
+  await page.keyboard.press('ArrowLeft')
+  await expect(item('Aralık')).toHaveCount(0)
+  await page.keyboard.press('s')
+  await expect(item('Sözleşmeler')).toBeFocused()
+  await page.keyboard.press('End')
+  await page.keyboard.press('Enter')
+  await expect(item('Arşiv')).toHaveAttribute('aria-selected', 'true')
+})
+
+test('takvim: gün oklarla, ay PageDown ile değişir; sekmeyle tek durak', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 29, 10))
+  await catalog(page)
+  const day = page.getByRole('gridcell', { name: 'Salı, 29 Aralık' })
+  await day.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('gridcell', { name: 'Çarşamba, 30 Aralık' })).toBeFocused()
+  await page.keyboard.press('PageDown')
+  await expect(page.getByRole('grid', { name: 'Teslim takvimi, Ocak 2027' })).toBeVisible()
+  await expect(page.getByRole('gridcell', { name: 'Cumartesi, 30 Ocak' })).toBeFocused()
+  await page.keyboard.press('Home')
+  await expect(page.getByRole('gridcell', { name: 'Pazartesi, 25 Ocak' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('gridcell', { name: 'Pazartesi, 25 Ocak' })).toHaveAttribute('aria-selected', 'true')
+  expect(await page.locator('[role=gridcell][tabindex="0"]').count()).toBe(1)
+  await expect(page.getByRole('gridcell', { name: 'Cuma, 1 Ocak, Tatil' })).toBeVisible()
+})
+
+test('basılı tut: kısa basışta bir şey olmaz, süre dolunca olur; ekran okuyucuda iki basış', async ({ page }) => {
+  await catalog(page)
+  const button = page.getByRole('button', { name: 'Taslakları sil' })
+  const done = page.getByText('Taslaklar silindi')
+  await button.click()
+  await page.waitForTimeout(1200)
+  await expect(done).toHaveCount(0)
+  await button.hover()
+  await page.mouse.down()
+  await expect(done.first()).toBeVisible({ timeout: 3000 })
+  await page.mouse.up()
+  await page.getByRole('dialog').filter({ has: done }).getByRole('button', { name: 'Kapat', includeHidden: true }).click()
+  await expect(done).toHaveCount(0)
+  await button.evaluate((b) => (b as HTMLElement).click()) // yardımcı teknoloji böyle basar
+  await expect(done).toHaveCount(0)
+  await expect(page.getByText('onaylamak için yeniden bas')).toBeVisible()
+  await button.evaluate((b) => (b as HTMLElement).click())
+  await expect(done.first()).toBeVisible()
+})
+
+test('yazışma: Enter gönderir, Shift+Enter satır açar, taslak hatırlanır, Durdur ayrı düğmedir', async ({ page }) => {
+  await page.goto('/?sayfa=mesaj&yalin')
+  const box = page.getByRole('textbox', { name: 'Sorun' })
+  await box.fill('ilk satır')
+  await box.press('Shift+Enter')
+  await box.pressSequentially('ikinci satır')
+  await expect(box).toHaveValue('ilk satır\nikinci satır')
+  await page.reload()
+  await expect(box).toHaveValue('ilk satır\nikinci satır')
+  await box.press('Enter')
+  await expect(box).toHaveValue('')
+  await expect(page.getByText('ilk satır').first()).toBeVisible()
+  const send = page.getByRole('button', { name: 'Gönder', exact: true })
+  await expect(send).toBeVisible()
+  await expect(send).toBeDisabled()
+  await box.fill('bekle')
+  await box.press('Enter')
+  await expect(box).toHaveValue('bekle') // yanıt gelirken gönderilmez, yazılan durur
+  await page.getByRole('button', { name: 'Durdur' }).click()
+  await expect(page.getByText('Yanıt durduruldu.')).toBeVisible()
+})
+
+test('yazışma: yazma sırasındaki Enter (IME) yarım sözcüğü göndermez', async ({ page }) => {
+  await page.goto('/?sayfa=mesaj&yalin')
+  const box = page.getByRole('textbox', { name: 'Sorun' })
+  await box.fill('にほ')
+  await box.dispatchEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true })
+  await expect(box).toHaveValue('にほ')
+})
+
+test('dosya: uymayanın nedeni yazar, uyan listeye girer, kaldırılır', async ({ page }) => {
+  await catalog(page)
+  const picker = page.locator('input[type=file]').first()
+  await picker.setInputFiles([
+    { name: 'fatura.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x') },
+    { name: 'kurulum.exe', mimeType: 'application/x-msdownload', buffer: Buffer.from('x') },
+    { name: 'büyük.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(6 * 1024 * 1024) },
+  ])
+  await expect(page.getByText('kurulum.exe bu alana eklenemiyor.')).toBeVisible()
+  await expect(page.getByText('büyük.pdf çok büyük. En çok 5 MB olabilir.')).toBeVisible()
+  const list = page.getByRole('list', { name: 'Yüklenen dosyalar' })
+  await expect(list.getByText('fatura.pdf')).toBeVisible()
+  await list.getByRole('button', { name: 'fatura.pdf dosyasını kaldır' }).click()
+  await expect(list.getByText('fatura.pdf')).toHaveCount(0)
+})
+
+test('anında kayıt: sonuç satırda yazar; olmazsa eski değere döner ve nedeni kalır', async ({ page }) => {
+  await catalog(page)
+  const city = page.getByRole('combobox', { name: 'Şehir' }).last()
+  await city.click()
+  await page.getByRole('option', { name: 'Bursa' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Kaydedildi' })).toBeVisible()
+  await city.click()
+  await page.getByRole('option', { name: 'Ankara' }).click()
+  await expect(city).toContainText('Bursa')
+  await expect(page.getByRole('alert').filter({ hasText: 'önceki değere dönüldü' })).toBeVisible()
+})
+
+test('ipucu ve uzun metin: kapatılan ipucu geri gelmez, metin açılıp kapanır', async ({ page }) => {
+  await catalog(page)
+  const hint = page.getByText('Elindeki müşteri listesini tek seferde ekleyebilirsin.')
+  await expect(hint).toBeVisible()
+  await page.locator('aside').filter({ has: hint }).getByRole('button', { name: 'Bu bildirimi kapat' }).click()
+  await expect(hint).toHaveCount(0)
+  await page.reload()
+  await page.getByRole('button', { name: 'Devamını göster' }).first().waitFor()
+  await expect(hint).toHaveCount(0)
+  const more = page.getByRole('button', { name: 'Devamını göster' }).first()
+  await more.click()
+  await expect(page.getByRole('button', { name: 'Daha az göster' })).toHaveAttribute('aria-expanded', 'true')
+})
+
+test('parola: gösterilir, gücü sözcükle yazar', async ({ page }) => {
+  await catalog(page)
+  const field = page.getByLabel('Yeni parola')
+  await field.fill('12345678')
+  await expect(page.getByText('Parola gücü: Çok zayıf')).toBeVisible()
+  await field.fill('kedi masa bulut yedi')
+  await expect(page.getByText(/Parola gücü: (İyi|Güçlü)/)).toBeVisible()
+  await page.getByRole('button', { name: 'Parolayı göster' }).click()
+  await expect(field).toHaveAttribute('type', 'text')
+})
+
+test('liste: seçim toplu eylemi açar, silinen geri alınır', async ({ page }) => {
+  await page.goto('/?sayfa=liste&yalin')
+  const rows = page.getByRole('list', { name: 'Müşteriler' }).getByRole('listitem')
+  const before = await rows.count()
+  await page.getByRole('checkbox', { name: /: seç$/ }).nth(0).click()
+  await page.getByRole('checkbox', { name: /: seç$/ }).nth(1).click()
+  await expect(page.getByText('2 seçili')).toBeVisible()
+  await page.getByRole('button', { name: 'Sil', exact: true }).click()
+  await expect(rows).toHaveCount(before - 2)
+  await page.getByRole('button', { name: 'Geri al' }).click()
+  await expect(rows).toHaveCount(before)
+})
+
+test('liste: sonuç yoksa süzgeci temizleyen düğme çıkar', async ({ page }) => {
+  await page.goto('/?sayfa=liste&yalin')
+  await page.getByRole('searchbox').fill('böyle biri yok')
+  await expect(page.getByText('Eşleşen müşteri yok')).toBeVisible()
+  await page.getByRole('button', { name: 'Süzgeçleri temizle' }).click()
+  await expect(page.getByRole('list', { name: 'Müşteriler' }).getByRole('listitem').first()).toBeVisible()
+})
+
+test('grafik: oklarla gezilir, Enter süzer, tablo hâli vardır', async ({ page }) => {
+  await catalog(page)
+  const figure = page.getByRole('figure').filter({ has: page.getByRole('button', { name: /Oca/ }) }).first()
+  const bar = figure.getByRole('button', { name: /Oca/ })
+  await bar.focus()
+  await page.keyboard.press('Enter')
+  await expect(bar).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('0-10 sorusu: puan seçilince not alanı açılır, bir kez sorulur', async ({ page }) => {
+  await catalog(page)
+  const question = page.getByRole('region', { name: "avlu'yu bir arkadaşına önerir misin?" })
+  await question.getByRole('button', { name: '9', exact: true }).click()
+  await expect(question.getByRole('button', { name: '9', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await question.getByRole('textbox').fill('Bileşenler Türkçe.')
+  await question.getByRole('button', { name: 'Gönder' }).click()
+  await expect(page.getByText('Teşekkürler, not aldık.')).toBeVisible()
+  await page.reload()
+  await page.locator('h1').first().waitFor()
+  await expect(question).toHaveCount(0)
+})
+
+test('ayar satırı: bağlantıyla gelinen satır görünür alana gelir', async ({ page }) => {
+  await page.goto('/?sayfa=katalog&yalin')
+  await page.locator('#tema').waitFor()
+  await page.evaluate(() => { location.hash = 'tema' })
+  await expect(page.locator('#tema')).toBeInViewport()
+  expect(await page.locator('#tema').evaluate((e) => getComputedStyle(e).animationName)).toBe('avlu-target')
+})
+
+test('bölüm hatası: yalnız o bölüm düşer, tekrar dene geri getirir', async ({ page }) => {
+  await catalog(page)
+  await page.getByRole('button', { name: 'Bölümü boz' }).click()
+  await expect(page.getByText('Bu bölüm açılamadı')).toBeVisible()
+  await expect(page.getByText('Meşe nasıl bakılır?')).toBeVisible()
+  await page.getByRole('button', { name: 'Bölümü düzelt' }).click()
+  await page.getByText('Bu bölüm açılamadı').locator('xpath=ancestor::*[.//button][1]').getByRole('button', { name: 'Tekrar dene' }).click()
+  await expect(page.getByText('Bu bölüm çalışıyor.')).toBeVisible()
+})

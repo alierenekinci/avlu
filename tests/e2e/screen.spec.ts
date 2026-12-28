@@ -20,7 +20,7 @@ test('arama: Esc ve çarpı temizler, sonuç sayısı değişir', async ({ page 
 test('geri al: silinen kayıt aynı yere döner', async ({ page }) => {
   await catalog(page)
   const names = page.locator('#ekran ul li p:first-child')
-  await page.getByRole('button', { name: 'Işık Kafe işlemleri' }).click()
+  await page.locator('#ekran').getByRole('button', { name: 'Işık Kafe işlemleri' }).click()
   await page.getByRole('menuitem', { name: 'Müşteriyi sil' }).click()
   await expect(names).toHaveText(['Şahin Mobilya', 'Çınar Kitabevi'])
   await page.getByRole('button', { name: 'Geri al' }).click()

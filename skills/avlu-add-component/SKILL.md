@@ -22,13 +22,24 @@ Klavye, odak ve ekran okuyucu davranışını elle yazma. Sırayla dene:
 ## 3. Yaz
 
 - Dosya: `src/components/<ad>.tsx`. Bileşen adı İngilizce, arayüz metni projenin dilinde.
-- Renk ve boyut token'lardan. Kontrol yüksekliği `h-control`, köşe `rounded-field` ya da `rounded-button`.
+- Renk, boyut, köşe ve süre token'lardan: `h-control`, `rounded-field`, `rounded-popup`, `duration-base`.
+- Görünen boy 44 px'ten küçükse `avlu-hit` ekle; dokunma alanı büyür, görünüm değişmez.
 - Sınıf birleştirme `cn()` ile; dışarıdan gelen `className` en sonda.
 - Durum yalnız renkle anlatılmaz.
-- Kapanış hareketi açılıştan kısa, `motion-reduce:` karşılığı var.
+- Kapanış `duration-exit`, açılış `duration-enter`. Süren animasyonun `motion-reduce:` karşılığı var.
 - Bileşen kendi dış boşluğunu (margin) vermez.
 - Birden çok yerde kullanılacaksa `@container` ile kendi genişliğine uyar.
 - Etkileşim varsa dosyanın başında `'use client'`.
+
+Sık düşülen tuzaklar:
+
+- `line-clamp` ile `block` ya da `flex` aynı öğede olmaz; kesme çalışmaz.
+- Esnek satırda `flex-1` verilen `textarea` kendi yüksekliğini kaybeder.
+- `overflow-hidden` içindeki `sticky` çalışmaz; `overflow-clip` kullan.
+- Kayan kutunun içinde `sr-only` varsa kutuya `relative` ver; yoksa sayfa aşağı uzar.
+- Yana kayan şeride `overscroll-contain` yazma; dikey tekeri yutar. `overscroll-x-contain` yaz.
+- Izgara ve esnek sütunda uzun metin taşar: `minmax(0,1fr)` ya da `min-w-0`.
+- Düğme ya da bağlantı içine ikinci bir düğme koyma.
 
 ## 4. Kontrol
 
@@ -36,3 +47,4 @@ Klavye, odak ve ekran okuyucu davranışını elle yazma. Sırayla dene:
 - Yalnız klavyeyle kullan: Tab, Enter, Esc, oklar. Odak görünür ve kaybolmaz.
 - Açık ve koyu tema, rahat ve sıkı yoğunluk, 360 px.
 - Uzun metin, boş veri, hata ve yükleniyor durumu.
+- Testi: `getByRole` ile kullan, sonunda `await expectClean(page)` (`avlu-kit/test`).

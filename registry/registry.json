@@ -23,7 +23,7 @@
     "setup-checklist": "Yeni hesabın ilk işleri",
     "whats-new": "Sürüm başına bir kez açılan yenilik penceresi",
     "limit-dialog": "Plan sınırı dolunca: kullanım, yenilenme, üst plan",
-    "feedback": "Yerinde geri bildirim: işe yaradı mı, neden"
+    "feedback": "Yerinde geri bildirim: işe yaradı mı, neden; 0-10 arası tek soru"
   },
   "pages": {
     "product": "Örnek: ürün tanıtım sayfası (Kandil)",

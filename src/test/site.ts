@@ -23,7 +23,7 @@ export const SIZES: Record<string, Size> = {
 }
 
 /** Tarayıcı içinde ölçülmeyen, testin kendisinin yaptığı denetimler */
-export type SiteCheckId = CheckId | 'erisim' | 'konsol' | 'uzun-metin' | 'kayma' | 'odak' | 'pencere' | 'sayfa-basligi' | 'ayni-yer'
+export type SiteCheckId = CheckId | 'erisim' | 'konsol' | 'dis-istek' | 'uzun-metin' | 'kayma' | 'odak' | 'pencere' | 'sayfa-basligi' | 'ayni-yer'
 
 /** Atlanan denetim ve nedeni. Nedeni yazmak zorunludur. */
 export type Skip = Partial<Record<SiteCheckId, string>>
@@ -58,7 +58,7 @@ export interface SiteOptions {
 
 export const FIT: CheckId[] = ['tasma', 'ekran-disi', 'kesik-metin', 'ust-uste', 'dokunma', 'yazi-boyu', 'giris-alani', 'izin']
 export const LOOK: CheckId[] = ['yazi-olcegi', 'kose', 'renk', 'satir', 'kaydirma']
-export const STRUCTURE: CheckId[] = ['baslik', 'bolge', 'belge', 'tek-dugme', 'etkin-menu', 'kart', 'ekran-sirasi', 'hiza', 'baglanti', 'gorsel']
+export const STRUCTURE: CheckId[] = ['baslik', 'bolge', 'belge', 'tek-dugme', 'etkin-menu', 'kart', 'ekran-sirasi', 'hiza', 'baglanti', 'gorsel', 'sinif']
 
 /** Açık sayfayı olduğu hâliyle ölçer. Kendi testinde bir pencere, süzgeç ya da hata durumu açıkken çağır. */
 export async function audit(page: Page, { checks = [...FIT, ...LOOK, ...STRUCTURE], app = false, limit = 6, colors = [] }: { checks?: CheckId[]; app?: boolean; limit?: number; colors?: string[] } = {}): Promise<Finding[]> {
@@ -141,7 +141,7 @@ function stress(extra: string | null) {
  *   siteTests({ pages: [{ name: 'Ana sayfa', path: '/' }, { name: 'Siparişler', path: '/siparisler', app: true }] })
  */
 export function siteTests({ pages, sizes = SIZES, themes = ['light', 'dark'], skip = {}, colors = [], links = true, screenshots = false }: SiteOptions) {
-  for (const s of [skip, ...pages.map((p) => p.skip ?? {})]) for (const [id, reason] of Object.entries(s)) if (!reason?.trim()) throw new Error(`"${id}" denetimi atlanmış ama nedeni yazılmamış.`)
+  for (const s of [skip, ...pages.map((p) => p.skip ?? {})]) for (const [id, reason] of Object.entries(s)) if (!reason?.trim()) throw new Error(`“${id}” denetimi atlanmış ama nedeni yazılmamış.`)
   const off = (p: SitePage) => ({ ...skip, ...p.skip })
   const keep = <T extends string>(p: SitePage, ids: T[]) => ids.filter((id) => !(id in off(p)))
   const wide = sizes['dizüstü %150'] ?? Object.values(sizes).find((s) => !s.touch) ?? { width: 1280, height: 720 }
@@ -179,7 +179,8 @@ export function siteTests({ pages, sizes = SIZES, themes = ['light', 'dark'], sk
             all.push(...(await run(page, theme === 'dark' ? [...LOOK, 'koyu'] : LOOK)).map((f) => ({ ...f, at })))
             if (!('erisim' in off(p))) {
               const { default: AxeBuilder } = await import('@axe-core/playwright')
-              const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+              // Son kural axe'de deneysel sayılır ama WCAG 2.5.3'tür: ekranda "Koyu" yazıp "Tema" okunan düğmeyi yalnız o bulur.
+              const { violations } = await new AxeBuilder({ page }).options({ runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }, rules: { 'label-content-name-mismatch': { enabled: true } } }).analyze()
               for (const v of violations) for (const n of v.nodes.slice(0, 4)) all.push({ check: 'erisim', where: n.target.join(' '), say: `${v.id}: ${n.any[0]?.message ?? v.help}`, at })
             }
             await c.close()
@@ -193,7 +194,14 @@ export function siteTests({ pages, sizes = SIZES, themes = ['light', 'dark'], sk
         const all: Located[] = []
         c.on('weberror', (e) => all.push({ check: 'konsol', where: 'sayfa', say: e.error().message, at: '' }))
         c.on('console', (m) => { if (m.type() === 'error') all.push({ check: 'konsol', where: 'sayfa', say: m.text().slice(0, 300), at: '' }) })
+        const outside = new Map<string, string>()
+        c.on('request', (r) => {
+          const kind = { script: 'betik', stylesheet: 'stil', font: 'yazı fontu' }[r.resourceType()]
+          const from = r.frame().url()
+          if (kind && r.frame().parentFrame() === null && from.startsWith('http') && new URL(r.url()).origin !== new URL(from).origin && r.url().startsWith('http')) outside.set(`${new URL(r.url()).host} (${kind})`, kind)
+        })
         const page = await open(c, p)
+        if (!('dis-istek' in off(p))) for (const [host, kind] of outside) all.push({ check: 'dis-istek', where: host, say: `Ziyaretçi izin vermeden başka adresten ${kind} yükleniyor. Kendi sunucundan ver; ölçüm betiğiyse izin gelince yükle.`, at: '' })
         all.push(...(await run(page, STRUCTURE)).map((f) => ({ ...f, at: '' })))
         if (links && !('baglanti' in off(p))) {
           const urls = await page.evaluate(() => [...new Set([...document.querySelectorAll<HTMLAnchorElement>('a[href]')].filter((a) => a.origin === location.origin && !a.hasAttribute('download')).map((a) => a.href.split('#')[0]!))])
@@ -241,7 +249,7 @@ export function siteTests({ pages, sizes = SIZES, themes = ['light', 'dark'], sk
             const parents = [e, e.parentElement, e.parentElement?.parentElement, e.closest('label')].filter((x) => x != null)
             const box = r.width > 1 ? r : (e.closest('label') ?? e.parentElement!).getBoundingClientRect()
             return {
-              where: `${e.getAttribute('role') ?? e.localName} "${(e.getAttribute('aria-label') ?? e.textContent ?? '').trim().slice(0, 40)}"`,
+              where: `${e.getAttribute('role') ?? e.localName} “${(e.getAttribute('aria-label') ?? e.textContent ?? '').trim().slice(0, 40)}”`,
               ring: parents.some((x) => ring(x)) || ring(e, '::after') || ring(e, '::before') || getComputedStyle(e).boxShadow !== 'none',
               seen: e.hasAttribute('data-base-ui-focus-guard') || (box.width > 1 && box.bottom > 0 && box.top < window.innerHeight && box.right > 0 && box.left < window.innerWidth),
               guard: e.hasAttribute('data-base-ui-focus-guard'),
@@ -255,7 +263,7 @@ export function siteTests({ pages, sizes = SIZES, themes = ['light', 'dark'], sk
         const triggers = page.locator('[aria-haspopup=dialog]:visible:enabled')
         for (let i = 0; i < Math.min(6, await triggers.count()); i++) {
           const trigger = triggers.nth(i)
-          const name = `düğme "${((await trigger.getAttribute('aria-label')) ?? (await trigger.textContent()) ?? '').trim().slice(0, 40)}"`
+          const name = `düğme “${((await trigger.getAttribute('aria-label')) ?? (await trigger.textContent()) ?? '').trim().slice(0, 40)}”`
           await trigger.focus()
           await page.keyboard.press('Enter')
           const dialog = page.locator('[role=dialog]:visible, [role=alertdialog]:visible').last()
@@ -282,7 +290,7 @@ export function siteTests({ pages, sizes = SIZES, themes = ['light', 'dark'], sk
               for (const e of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean; sources?: { node?: Element | null }[] })[]) {
                 if (e.hadRecentInput) continue
                 w.avluShift.total += e.value
-                if (e.value > top) { top = e.value; const n = e.sources?.[0]?.node; w.avluShift.worst = n ? `${n.localName ?? ''} "${(n.textContent ?? '').trim().slice(0, 40)}"` : '' }
+                if (e.value > top) { top = e.value; const n = e.sources?.[0]?.node; w.avluShift.worst = n ? `${n.localName ?? ''} “${(n.textContent ?? '').trim().slice(0, 40)}”` : '' }
               }
             }).observe({ type: 'layout-shift', buffered: true })
           })
@@ -322,7 +330,7 @@ export function siteTests({ pages, sizes = SIZES, themes = ['light', 'dark'], sk
         const page = await open(c, p)
         const title = await page.title()
         if (size === wide && !('sayfa-basligi' in off(p))) {
-          if (titles.has(title)) all.push({ check: 'sayfa-basligi', where: p.name, say: `Sekme başlığı "${titles.get(title)}" ile aynı: "${title}". Geçmişte ve sekmelerde ayırt edilemez.`, at: '' })
+          if (titles.has(title)) all.push({ check: 'sayfa-basligi', where: p.name, say: `Sekme başlığı “${titles.get(title)}” ile aynı: “${title}”. Geçmişte ve sekmelerde ayırt edilemez.`, at: '' })
           else titles.set(title, p.name)
         }
         if (p.app && !('ayni-yer' in off(p))) {
@@ -336,8 +344,8 @@ export function siteTests({ pages, sizes = SIZES, themes = ['light', 'dark'], sk
       }
       const first = places[0]
       for (const x of places.slice(1)) {
-        if (Math.abs(x.title - first!.title) > 1) all.push({ check: 'ayni-yer', where: x.name, say: `Ekran başlığı "${first!.name}" ekranına göre ${Math.abs(x.title - first!.title)} px yatay kaymış. Genişliği AppShell versin.`, at: String(size.width) })
-        if (x.menu !== null && first!.menu !== null && Math.abs(x.menu - first!.menu) > 1) all.push({ check: 'ayni-yer', where: x.name, say: `Menü "${first!.name}" ekranına göre ${Math.abs(x.menu - first!.menu)} px dikey kaymış.`, at: String(size.width) })
+        if (Math.abs(x.title - first!.title) > 1) all.push({ check: 'ayni-yer', where: x.name, say: `Ekran başlığı “${first!.name}” ekranına göre ${Math.abs(x.title - first!.title)} px yatay kaymış. Genişliği AppShell versin.`, at: String(size.width) })
+        if (x.menu !== null && first!.menu !== null && Math.abs(x.menu - first!.menu) > 1) all.push({ check: 'ayni-yer', where: x.name, say: `Menü “${first!.name}” ekranına göre ${Math.abs(x.menu - first!.menu)} px dikey kaymış.`, at: String(size.width) })
       }
       await c.close()
     }

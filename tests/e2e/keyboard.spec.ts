@@ -38,7 +38,7 @@ test('sekmeler ok tuşlarıyla, seçim ve menü klavyeyle çalışır', async ({
   await expect(page.getByRole('tab', { name: 'Ölçüler' })).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByText('45 × 45 × 50 cm.')).toBeVisible()
 
-  const select = page.getByRole('combobox', { name: 'Şehir' })
+  const select = page.getByRole('combobox', { name: 'Şehir' }).first()
   await select.focus()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('option', { name: 'İzmir' })).toBeVisible()
@@ -55,7 +55,7 @@ test('sekmeler ok tuşlarıyla, seçim ve menü klavyeyle çalışır', async ({
 test('tablo: Türkçe harf duyarsız arama, sıralama, silme', async ({ page }) => {
   await page.goto('/?sayfa=panel&yalin')
   await page.getByRole('searchbox', { name: 'Tabloda ara' }).fill('sahin istanbul')
-  const rows = page.locator('tbody tr')
+  const rows = page.locator('#siparisler tbody tr')
   await expect(rows.first()).toContainText('Şahin Mobilya')
   for (const text of await rows.allTextContents()) expect(text).toContain('Şahin')
   await page.getByRole('searchbox', { name: 'Tabloda ara' }).fill('')
@@ -80,6 +80,16 @@ test('Ctrl+K arar ve kaydı yan panelde açar', async ({ page }) => {
   await expect(page.getByRole('option')).toHaveCount(1)
   await page.keyboard.press('Enter')
   await expect(page.getByRole('complementary').filter({ hasText: 'S-1060' })).toBeVisible()
+  // Son açılan, yazmadan en üstte durur; yazınca türüne göre gruplanır.
+  await page.keyboard.press('Control+k')
+  await expect(page.getByRole('group', { name: 'Son açılanlar' }).getByRole('option')).toHaveText([/S-1060/])
+  await page.keyboard.type('ayar')
+  await expect(page.getByRole('group', { name: 'Sayfalar' }).getByRole('option', { name: 'Ayarlar' })).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Son açılanlar' })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await page.keyboard.type('zzz')
+  await page.keyboard.press('Control+k')
+  await expect(page.getByRole('combobox', { name: /ara/ })).toHaveValue('') // kapanınca yazılan silinir
 })
 
 test('form: boş gönderilince ne yapılacağını söyler, doluyken ekler', async ({ page }) => {
@@ -90,7 +100,7 @@ test('form: boş gönderilince ne yapılacağını söyler, doluyken ekler', asy
   await expect(dialog.getByText('Müşteri adını yaz.')).toBeVisible()
   await dialog.getByRole('textbox', { name: /Müşteri/ }).fill('Lale Kafe')
   await dialog.getByRole('button', { name: 'Sipariş ekle' }).click()
-  await expect(page.locator('tbody tr').first()).toContainText('Lale Kafe')
+  await expect(page.locator('#siparisler tbody tr').first()).toContainText('Lale Kafe')
 })
 
 test('telefonda menü tam ekran açılır ve bağlantı seçilince kapanır', async ({ browser }) => {

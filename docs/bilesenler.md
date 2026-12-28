@@ -33,7 +33,7 @@ Canlı örnekler için `npm run dev`. Bütün prop'ların açıklaması editörd
 | `Select` | 5 ve üstü seçenek | `Field` dışındaysa `aria-label` ver |
 | `Checkbox` | Formla birlikte kaydedilen seçim | |
 | `Switch` | Anında etki eden ayar | `SettingRow` içinde boş bırakılır |
-| `SettingGroup`, `SettingRow` | Ayar ekranı | Satır başına tek kontrol |
+| `SettingGroup`, `SettingRow` | Ayar ekranı | Satır başına tek kontrol. `id` verilen satır bağlantıyla açılır |
 | `useAutosave` | Anında kaydedilen ayar | Olmazsa eski değere döner, nedeni satırda kalır |
 | `PasswordInput`, `PasswordStrength` | Parola | Yeni parolada `autoComplete="new-password"` |
 | `CodeInput` | Tek kullanımlık kod | `Field` içinde; son hanede `onComplete` |
@@ -118,7 +118,7 @@ Canlı örnekler için `npm run dev`. Bütün prop'ların açıklaması editörd
 | `FilterPanel` | Süzgeçler: geniş ekranda yerinde, telefonda tam ekran |
 | `Rail` | Telefonda kayan, genişte ızgara olan şerit |
 | `ActionBar` | Ekranın altında seçim özeti; bildirimler üstünde durur |
-| `CommandSearch` | Ctrl/⌘ + K ile arama |
+| `CommandSearch` | Ctrl/⌘ + K ile arama. `recentKey` son açılanları hatırlar, `group` sonuçları böler, sunucuda arama için `onQueryChange` ve `loading` |
 | `Tour` | İlk kullanım turu; bir kez açılır |
 | `Prose`, `TableOfContents` | Yazı sayfası ve içindekiler |
 
@@ -159,6 +159,18 @@ Canlı örnekler için `npm run dev`. Bütün prop'ların açıklaması editörd
 | `prefersReducedMotion` | JavaScript ile hareket başlatmadan önce sor |
 
 Ayrıca: `tr` ve `en` (hazır metinler), `useLabels`, `useLocale`, `useDensity`, `useMedia`, `cn`, `buttonVariants`.
+
+## Test
+
+`avlu-kit/test` parçası Playwright ister (`@playwright/test`, `@axe-core/playwright`). `npx avlu-kit test` ilk dosyayı yazar.
+
+| | Ne yapar |
+|---|---|
+| `siteTests({ pages })` | Listedeki her sayfa için görünüm ve yapı testlerini tanımlar. `sizes`, `themes`, `skip`, `colors`, `links`, `screenshots` ile ayarlanır |
+| `expectClean(page)` | Kendi testinde o anki hâli ölçer: açık pencere, hata durumu, dolu form |
+| `audit(page)` | Aynı ölçümü yapar, bulguları dizi olarak döner |
+
+Neyin ölçüldüğü ve izin verme: [test.md](../rules/test.md).
 
 ## Sık kullanılanlar
 

@@ -41,8 +41,9 @@ export function AppFrame({ page, orders = 19, commands = [], panel, children }: 
       search={(narrow) => (
         <CommandSearch
           narrow={narrow}
+          recentKey="defter"
           placeholder="Sayfa, sipariş ya da müşteri ara"
-          items={[...links.map((l) => ({ id: l.page, label: l.label, icon: l.icon, hint: 'Sayfa', onSelect: () => window.location.assign(l.href) })), ...commands]}
+          items={[...links.map((l) => ({ id: l.page, label: l.label, icon: l.icon, group: 'Sayfalar', onSelect: () => window.location.assign(l.href) })), ...commands]}
         />
       )}
       topbar={<><Notifications items={list.map((n) => ({ ...n, onSelect: () => read(n.id) }))} onReadAll={() => read()} /><ThemeButton /></>}

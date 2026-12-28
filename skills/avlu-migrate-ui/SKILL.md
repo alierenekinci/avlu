@@ -30,9 +30,19 @@ Bir seferde **tek ekran**. İşlev, metin ve adresler aynı kalır; yeni özelli
 | `toLocaleString`, elle para ve tarih yazımı | `useFormat` |
 | Tablo + arama + sıralama | `DataTable` |
 | Üst çubuk, kenar çubuğu | `AppShell` |
-| Gri kutu, "Yükleniyor…" | `Skeleton`, `EmptyState`, `ErrorState` |
+| Gri kutu, "Yükleniyor…" | `Skeleton`, `PageSkeleton`, `EmptyState`, `ErrorState` |
+| Dönen halka, yüzde çubuğu | `Spinner`, `Progress`, `TaskProgress` |
+| `{error.message}` | `useErrorText` |
+| Baş harfli daire | `Avatar` |
+| Renkli durum yazısı | `StatusBadge`; serbest etiket `Tag` |
+| Ayar satırı ve "Kaydet" düğmesi | `SettingRow` + `useAutosave` |
+| Dosya sürükleme alanı | `FileDrop` + `FileList` |
+| Mesaj yazma kutusu | `Composer` |
+| Tema düğmesi, `localStorage` tema kodu | `useAppearance`, `ThemeButton` |
 | `text-[13px]`, `text-[12.5px]` | `text-small`, `text-caption` |
 | Soluk gri metin | `text-ink-2` |
+| `duration-200`, `transition-all` | `duration-base`, `transition-colors` |
+| `font-bold` | `font-semibold` |
 
 Radix'ten geçerken: `asChild` yerine `render={<Bileşen />}`, `data-[state=open]` yerine `data-open`.
 Karşılığı olmayan özel parçayı zorlama; olduğu gibi bırak ve listele.
@@ -41,6 +51,7 @@ Karşılığı olmayan özel parçayı zorlama; olduğu gibi bırak ve listele.
 
 - Aynı testler geçiyor. Kırılan test davranış değişikliği gösteriyorsa testi değil kodu düzelt.
 - `npx avlu-kit check` temiz; sayı azaldıysa `npx avlu-kit check --baseline` ile kaydı düşür.
+- Taşınan ekranı `tests/avlu.spec.ts` listesine ekle ve çalıştır (yoksa `npx avlu-kit test`). Taşınmamış ekranları ekleme; bulguları eski koddan gelir.
 - Klavye kısayolları ve adres parametreleri çalışıyor.
 - Artık kullanılmayan bileşeni silmeden önce başka yerde kullanılmadığını doğrula.
 - Kullanıcıya yaz: neler değişti, neler bilerek bırakıldı, önceki ve sonraki görüntü.

@@ -19,7 +19,7 @@ export function Tabs<K extends string>({ items, value, defaultValue, onValueChan
   items: TabItem<K>[]
   value?: K
   defaultValue?: K
-  onValueChange?: (value: K) => void
+  onValueChange?: (value: NoInfer<K>) => void
   /** Ekran okuyucu için sekme grubunun adı */
   label: string
   variant?: 'segmented' | 'line'

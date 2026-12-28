@@ -6,6 +6,7 @@ import {
 import { Archive, Building2, Download, FileText, Folder, LogOut, Package, Palette, Pencil, Settings, Trash2, Truck } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { CardGrid } from '../registry/sections/card-grid'
+import { ScoreQuestion } from '../registry/sections/feedback'
 import { LimitDialog } from '../registry/sections/limit-dialog'
 import { ProductClip } from '../registry/sections/product-clip'
 import { WhatsNew } from '../registry/sections/whats-new'
@@ -21,7 +22,7 @@ export function Preferences() {
   return (
     <div className="space-y-10">
       <SettingGroup title="Görünüm" description="Bu tarayıcıda hatırlanır.">
-        <SettingRow label="Tema"><Segmented label="Tema" value={theme} onValueChange={(v) => setAppearance({ theme: v })} items={[{ value: 'system', label: 'Sistem' }, { value: 'light', label: 'Açık' }, { value: 'dark', label: 'Koyu' }]} /></SettingRow>
+        <SettingRow id="tema" label="Tema"><Segmented label="Tema" value={theme} onValueChange={(v) => setAppearance({ theme: v })} items={[{ value: 'system', label: 'Sistem' }, { value: 'light', label: 'Açık' }, { value: 'dark', label: 'Koyu' }]} /></SettingRow>
         <SettingRow label="Vurgu rengi" description="Hazır renkler iki temada da okunur."><Select className="w-44" value={accent || 'kit'} onValueChange={(v) => setAppearance({ accent: v === 'kit' ? '' : v })} options={[{ value: 'kit', label: 'Çam' }, { value: 'blue', label: 'Mavi' }, { value: 'plum', label: 'Erik' }, { value: 'olive', label: 'Zeytin' }, { value: 'rust', label: 'Kiremit' }, { value: 'graphite', label: 'Grafit' }]} /></SettingRow>
         <SettingRow label="Yazı boyutu"><Segmented label="Yazı boyutu" value={textSize} onValueChange={(v) => setAppearance({ textSize: v })} items={[{ value: 'small', label: 'Küçük' }, { value: 'normal', label: 'Normal' }, { value: 'large', label: 'Büyük' }]} /></SettingRow>
         <SettingRow label="Hareketi azalt" description="Cihaz ayarın açıksa zaten azaltılır."><Switch checked={motion === 'reduce'} onCheckedChange={(on) => setAppearance({ motion: on ? 'reduce' : 'system' })} /></SettingRow>
@@ -305,6 +306,7 @@ export function Sections() {
         <Button variant="soft" onClick={() => setLimit(true)}>Sınır penceresi</Button>
         <Button variant="soft" onClick={() => setVersion(String(Date.now()))}>Yenilik penceresi</Button>
       </div>
+      <ScoreQuestion id="katalog" question="avlu'yu bir arkadaşına önerir misin?" onSend={() => {}} />
       <LimitDialog
         open={limit}
         onOpenChange={setLimit}

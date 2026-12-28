@@ -98,7 +98,7 @@ export function DataTable<T>({ columns, rows, rowKey, label, search, searchText,
   const count = selected?.length ?? 0
   const keys = sorted.map(rowKey)
   const all = count > 0 && keys.every((k) => selected?.includes(k))
-  const cellHidden = (c: Column<T>) => c.hideBelow && (cards ? (c.hideBelow === 'lg' ? '@xl:max-@3xl:hidden' : undefined) : hidden[c.hideBelow])
+  const cellHidden = (c: Column<T>) => c.hideBelow && (cards ? (c.hideBelow === 'lg' ? '@xl:@max-3xl:hidden' : undefined) : hidden[c.hideBelow])
   const extra = (details ? 1 : 0) + (selected ? 1 : 0)
   /** Kartta sağ üst köşe doluysa (eylem ya da ayrıntı düğmesi) seçim kutusu onun soluna kayar. */
   const corner = details !== undefined || columns.some((c) => !c.header)

@@ -5,16 +5,18 @@ description: Bir sayfayı ya da ekranı avlu tasarım kurallarına göre denetle
 
 # Tasarım denetimi
 
-`.claude/avlu/` altındaki kural dosyalarını oku (`ekran.md` yalnız uygulama ekranı için). Sayfaya mümkünse tarayıcıda 390 ve 1280 px'te, açık ve koyu temada bak. Bakamıyorsan yalnız koddan denetlediğini söyle.
+`.claude/avlu/` altındaki kural dosyalarını oku (`ekran.md` yalnız uygulama ekranı, `tanitim.md` yalnız tanıtım sitesi için). Sayfaya mümkünse tarayıcıda 390 ve 1280 px'te, açık ve koyu temada bak. Bakamıyorsan yalnız koddan denetlediğini söyle.
 
 ## Koddan tara
 
 ```bash
-npx avlu-kit check src                                   # ölçek, renk, vh, hareket, elle yazılmış kontrol
+npx avlu-kit check src                                   # ölçek, renk, süre, vh, hareket, elle yazılmış kontrol
+npx playwright test tests/avlu.spec.ts                   # taşma, örtüşme, dokunma, kontrast, yapı (yoksa: npx avlu-kit test)
 grep -rnE '<(button|input|select)\b' src --include=*.tsx  # kit yerine ham öğe
 ```
 
-`avlu-izin:` yorumlarının nedenini de oku; geçerli değilse bulgu yaz.
+`avlu-izin:` yorumlarının, `data-avlu-izin` özniteliklerinin ve testteki `skip` satırlarının nedenini de oku; geçerli değilse bulgu yaz.
+Testin ölçtüğünü yeniden elle arama; gözünü aşağıdaki sorulara ayır.
 Her sonuç hata değildir; bağlamına bak.
 
 ## Gözle bak
@@ -25,7 +27,8 @@ Her sonuç hata değildir; bağlamına bak.
 4. **Metin:** Başlıklar yalnız okunduğunda hikâyeyi anlatıyor mu? Uydurma sayı var mı?
 5. **Mobil:** Yana kayma, kesilen metin, 44 px altı düğme, hover'a bağlı işlev?
 6. **Durumlar:** Boş, yükleniyor, hata, uzun metin? Alınamayan veri boş ya da 0 görünüyor mu?
-7. **Yapma listesi:** `tasarim.md` 7. bölüm.
+7. **Kesinti:** Kendiliğinden açılan pencere, içeriği örten çerez bandı, üst üste duyuru var mı?
+8. **Yapma listesi:** `tasarim.md` 10. bölüm.
 
 ## Yaz
 

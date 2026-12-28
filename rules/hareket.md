@@ -23,6 +23,7 @@ Hareket bir şeyi açıklar: ne açıldı, ne değişti, nereden geldi. Açıkla
 - `Reveal` sayfada en çok iki üç kez. İlk ekrana hiç konmaz; betik çalışmazsa içerik yine görünür.
 - Kendi kendine dönen, sonsuz animasyon yok (yükleniyor göstergesi dışında).
 - Sayfa girişi yalnız saydamlıktır (`avlu-page`); kayan sayfa içindeki pencereyi yerinden oynatır.
+- Pencereyi `{open && <Dialog />}` diye söküp takma, `open` ver: sökülen pencerenin kapanışı oynamaz.
 - Hata, alanı bir kez titretir (`avlu-shake`) ve metni kalır. Titreme tek başına bir şey söylemez.
 
 ## Kaydırma
@@ -37,5 +38,6 @@ Hareket bir şeyi açıklar: ne açıldı, ne değişti, nereden geldi. Açıkla
 Hareketi iki yer azaltır: cihazın ayarı ve uygulamadaki tercih (`useAppearance` → `motion`). İkisinde de bileşenler anında geçiş yapar, `Reveal` hiç çalışmaz.
 Yazdığın her yeni animasyona `motion-reduce:animate-none` ekle ve öyle dene. JavaScript ile başlattığın harekette önce `prefersReducedMotion()` sor.
 Kendiliğinden oynayan video durur, yerine kapak görseli kalır.
+Sunucuda çizilen sayfada ilk çizim saate, rastgele sayıya, pencere genişliğine ya da hareket tercihine bakmaz; yoksa React sayfayı baştan çizer ve içerik sıçrar.
 
 Önce CSS kullan. CSS yetmiyorsa (sürükleme, öğelerin yer değiştirmesi) `motion` kütüphanesini öner; kullanıcı onaylamadan ekleme.

@@ -20,7 +20,7 @@ export function Composer({ label, placeholder, value, onValueChange, onSend, bus
   value: string
   onValueChange: (value: string) => void
   onSend: () => void
-  /** Yanıt geliyor: gönderme beklemeye geçer; `onStop` varsa yerine "Durdur" çıkar */
+  /** Yanıt geliyor: gönderme beklemeye geçer; `onStop` varsa yanında "Durdur" çıkar. Aynı yerde yer değiştirmezler: çift basış yanıtı durdurmasın */
   busy?: boolean
   onStop?: () => void
   files?: FileItem[]
@@ -47,7 +47,12 @@ export function Composer({ label, placeholder, value, onValueChange, onSend, bus
     if (ok.length) onFiles(ok)
   }
   const { over, dropProps } = useFileDrop(add)
-  const send = () => { if (ready) onSend() }
+  const send = () => {
+    if (!ready) return
+    onSend()
+    // Düğme beklemeye geçince odak boşa düşer; klavyeyle yazan kaldığı yerden sürdürür.
+    if (window.matchMedia('(pointer: fine)').matches) ref.current?.focus()
+  }
   const onKeyDown = (e: KeyboardEvent) => {
     // isComposing: Japonca gibi dillerde Enter, yazılan sözcüğü onaylar; 229 eski Safari'nin aynı durumdaki kodudur.
     if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing || e.keyCode === 229) return
@@ -93,9 +98,8 @@ export function Composer({ label, placeholder, value, onValueChange, onSend, bus
             </>
           )}
           <div className="flex min-w-0 flex-1 items-center gap-1">{tools}</div>
-          {busy && onStop
-            ? <Button variant="ink" size="icon-sm" aria-label={t.stop} onClick={onStop}><Square className="fill-current" aria-hidden /></Button>
-            : <Button size="icon-sm" aria-label={t.send} disabled={!ready} onClick={send}><ArrowUp aria-hidden /></Button>}
+          {busy && onStop && <Button variant="soft" size="icon-sm" aria-label={t.stop} onClick={onStop}><Square className="fill-current" aria-hidden /></Button>}
+          <Button size="icon-sm" aria-label={t.send} disabled={!ready} onClick={send}><ArrowUp aria-hidden /></Button>
         </div>
       </div>
       {problems.length > 0 && <ul role="alert" className="mt-2 space-y-0.5 text-caption font-medium text-danger">{problems.map((p) => <li key={p}>{p}</li>)}</ul>}

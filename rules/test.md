@@ -37,6 +37,9 @@ npx playwright test      # bütün testler
 | `ekran-sirasi`, `ayni-yer` | Ekranın sırası; başlık ve menünün her ekranda aynı yeri (`app: true`) |
 | `etkin-menu`, `kart`, `hiza` | Birden çok etkin menü satırı, iç içe kart, kaymış bölüm başlığı |
 | `baglanti`, `gorsel`, `konsol` | Boş ya da kırık bağlantı, kırık görsel, konsol hatası |
+| `sinif` | Yazım hatası olduğu için hiçbir şey yapmayan sınıf |
+| `dis-istek` | İzin sorulmadan başka adresten gelen betik, stil ve yazı fontu |
+| `sayfa-basligi` | İki sayfada aynı sekme başlığı |
 | `odak`, `pencere` | Görünmeyen odak; açılmayan, Esc ile kapanmayan ya da odağı geri vermeyen pencere |
 
 ## 2. Bulgu çıkınca

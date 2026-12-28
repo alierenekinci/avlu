@@ -21,6 +21,10 @@ export interface AvluLabels {
   closePanel: string
   search: string
   noResults: string
+  recent: string
+  searching: string
+  /** Arama penceresinin altındaki klavye ipucu */
+  commandKeys: string
   cancel: string
   notifications: string
   clearAll: string
@@ -132,6 +136,9 @@ export const tr: AvluLabels = {
   closePanel: 'Paneli kapat',
   search: 'Ara',
   noResults: 'Sonuç yok.',
+  recent: 'Son açılanlar',
+  searching: 'Aranıyor',
+  commandKeys: '↑ ↓ gez, ↵ aç, Esc kapat',
   cancel: 'Vazgeç',
   notifications: 'Bildirimler',
   clearAll: 'Tümünü kaldır',
@@ -252,6 +259,9 @@ export const en: AvluLabels = {
   closePanel: 'Close panel',
   search: 'Search',
   noResults: 'No results.',
+  recent: 'Recent',
+  searching: 'Searching',
+  commandKeys: '↑ ↓ to move, ↵ to open, Esc to close',
   cancel: 'Cancel',
   notifications: 'Notifications',
   clearAll: 'Clear all',

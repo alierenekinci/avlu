@@ -57,11 +57,11 @@ function syncClaude() {
   const block = `${start}
 ## Arayüz: avlu
 
-Bu proje arayüzde avlu kitini kullanır. Arayüz yazmadan önce \`.claude/avlu/tasarim.md\` dosyasını, uygulama ekranı için ayrıca \`.claude/avlu/ekran.md\` dosyasını oku.
+Bu proje arayüzde avlu kitini kullanır. Arayüz yazmadan önce \`.claude/avlu/tasarim.md\` dosyasını oku; ayrıca uygulama ekranı için \`ekran.md\`, tanıtım sayfası için \`tanitim.md\`, telefon için \`mobil.md\` (aynı klasörde).
 
 - Bileşenler \`avlu-kit\` paketinden gelir; düğme, alan, pencere ve tabloyu yeniden yazma.
 - Hazır bölümler: \`npx avlu-kit list\`, eklemek için \`npx avlu-kit add <ad>\`. Kopyalanan dosyalar projenindir, değiştirilebilir.
-- Renk ve yazı boyutu yalnız token'lardan (\`text-ink-2\`, \`text-title-1\`). \`text-[13px]\` ve \`bg-gray-100\` yazma.
+- Renk ve yazı boyutu yalnız token'lardan (\`text-ink-2\`, \`text-title-1\`). \`text-[13px]\`, \`bg-gray-100\`, \`duration-200\` yazma.
 - Bitirmeden \`npx avlu-kit check\` çalıştır. \`avlu.spec.ts\` varsa yeni sayfayı listesine ekle ve \`npx playwright test\` çalıştır; yoksa \`npx avlu-kit test\` yazar.
 - Yeni sayfa için \`avlu-build-page\`, denetim için \`avlu-design-review\`, test için \`avlu-write-tests\` skill'ini kullan.
 ${end}`
@@ -192,6 +192,20 @@ function check() {
   say(`✓ ${scanned.size} dosya kurallara uyuyor${waiting ? ` (önceden kayıtlı ${waiting} ihlal bekliyor)` : ''}`)
 }
 
+/** Uygulama ekranı mı: dosyada ya da onun projeden aldığı parçalarda AppShell veya PageHeader var mı? Rota dosyası çoğu zaman tek satırdır. */
+function isApp(file, depth = 0, seen = new Set()) {
+  if (seen.has(file)) return false
+  seen.add(file)
+  const text = read(file)
+  if (/<(?:AppShell|PageHeader)\b/.test(text)) return true
+  if (depth === 3) return false
+  return [...text.matchAll(/from\s+['"]((?:\.{1,2}|@)\/[^'"]+)['"]/g)].some(([, from]) => {
+    const bases = from.startsWith('@/') ? [join(cwd, from.slice(2)), join(cwd, 'src', from.slice(2))] : [resolve(dirname(file), from)]
+    const found = bases.flatMap((b) => ['', '.tsx', '.jsx', '/index.tsx', '/index.jsx'].map((x) => b + x)).find((f) => /\.[jt]sx$/.test(f) && existsSync(f))
+    return found !== undefined && isApp(found, depth + 1, seen)
+  })
+}
+
 /** Projedeki sayfaları bulur: Next.js (app ve pages), Astro. Diğerlerinde yalnız "/" yazılır, gerisini kullanıcı ekler. */
 function findPages() {
   const root = ['app', 'src/app', 'src/pages', 'pages'].find((d) => existsSync(join(cwd, d)) && readdirSync(join(cwd, d), { recursive: true }).some((f) => /(?:^|[\\/])page\.[jt]sx$|\.astro$|^index\.[jt]sx$/.test(f)))
@@ -203,8 +217,8 @@ function findPages() {
     if (appRouter || parts.at(-1) === 'index') parts.pop()
     if (parts.some((p) => /^[@(]\.|^@/.test(p))) return null // paralel ve araya giren rotalar kendi başına sayfa değildir
     const path = '/' + parts.filter((p) => !/^\(.*\)$/.test(p)).join('/')
-    const text = read(join(cwd, root, f))
-    return { path, name: path === '/' ? 'Ana sayfa' : path.slice(1), app: /<(?:AppShell|PageHeader)\b/.test(text) || (appRouter && parts.some((_, i) => ['tsx', 'jsx'].some((x) => { const l = join(cwd, root, ...parts.slice(0, i + 1), `layout.${x}`); return existsSync(l) && read(l).includes('<AppShell') }))) }
+    const layouts = appRouter ? parts.flatMap((_, i) => ['tsx', 'jsx'].map((x) => join(cwd, root, ...parts.slice(0, i + 1), `layout.${x}`))).filter(existsSync) : []
+    return { path, name: path === '/' ? 'Ana sayfa' : path.slice(1), app: [join(cwd, root, f), ...layouts].some((x) => isApp(x)) }
   }).filter(Boolean)
   return pages.sort((a, b) => (a.path < b.path ? -1 : 1))
 }

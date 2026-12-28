@@ -29,9 +29,11 @@ export function SettingGroup({ title, description, id, children, className }: {
  * Bir ayar: adı solda, kontrolü sağda; sığmayan kontrol alta iner, `Switch` hep sağda kalır. İçine tek kontrol koy (`Switch`, `Select`, `Input`);
  * etiketi ve açıklamayı satır bağlar. Kayıt sonucu satırın kendisinde görünür, ayrıca bildirim çıkmaz.
  */
-export function SettingRow({ label, description, status = 'idle', error, children, className }: {
+export function SettingRow({ label, description, id, status = 'idle', error, children, className }: {
   label: ReactNode
   description?: ReactNode
+  /** Bağlantıyla açılabilsin diye: `/ayarlar#tema` satırı ortaya getirir ve bir an renklendirir */
+  id?: string
   status?: SaveStatus
   error?: ReactNode
   children: ReactNode
@@ -39,7 +41,7 @@ export function SettingRow({ label, description, status = 'idle', error, childre
 }) {
   const t = useLabels()
   return (
-    <Base.Root invalid={error ? true : undefined} className={className}>
+    <Base.Root id={id} invalid={error ? true : undefined} className={cn(id && 'avlu-target', className)}>
       <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2.5 py-3.5">
         <div className="min-w-0 flex-1 basis-48">
           <Base.Label className="text-small font-medium">{label}</Base.Label>

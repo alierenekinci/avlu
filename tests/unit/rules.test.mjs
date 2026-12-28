@@ -61,6 +61,13 @@ test('cn, CSS içindeki bütün yazı ve köşe adlarını tanır', async () => 
   }
 })
 
+test('sunucuda çizilen sayfanın okuyabileceği değerler istemci dosyasında durmaz', () => {
+  // 'use client' dosyasından gelen sabit ve işlev, Next.js sunucu bileşeninde kullanılamaz; yalnız bileşen ve kanca kullanılır.
+  const plain = [...read('src/index.ts').matchAll(/export \{([^}]+)\} from '\.\/([^']+)'/g)].flatMap(([, names, file]) => names.split(',').map((s) => s.trim()).filter((n) => /^[a-z]/.test(n) && !/^(?:type |use[A-Z])/.test(n)).map((n) => [n, file]))
+  assert.ok(plain.length > 5)
+  assert.deepEqual(plain.filter(([n, file]) => n !== 'prefersReducedMotion' && /^'use client'/m.test(read(`src/${file}`).slice(0, 200))), [])
+})
+
 test('dışa açılan her parça belgede geçer, her bileşen önizlemede kullanılır', () => {
   const docs = read('docs/bilesenler.md')
   assert.deepEqual(exported.filter((n) => !new RegExp(`\\b${n}\\b`).test(docs)), [])

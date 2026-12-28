@@ -1,7 +1,7 @@
 export type CheckId =
   | 'tasma' | 'ekran-disi' | 'kesik-metin' | 'ust-uste' | 'dokunma' | 'yazi-boyu' | 'giris-alani'
   | 'yazi-olcegi' | 'kose' | 'renk' | 'satir' | 'kaydirma' | 'koyu' | 'gizli-icerik' | 'sonsuz-hareket'
-  | 'baslik' | 'bolge' | 'belge' | 'tek-dugme' | 'etkin-menu' | 'kart' | 'ekran-sirasi' | 'hiza' | 'baglanti' | 'gorsel' | 'izin'
+  | 'baslik' | 'bolge' | 'belge' | 'tek-dugme' | 'etkin-menu' | 'kart' | 'ekran-sirasi' | 'hiza' | 'baglanti' | 'gorsel' | 'sinif' | 'izin'
 
 export interface Finding {
   check: CheckId | (string & {})
@@ -36,7 +36,7 @@ export function measure({ checks, app, touch, limit, colors }: MeasureOptions): 
   const where = (el: Element) => {
     const name = el.id ? `#${el.id}` : el.getAttribute('role') ? `${el.localName}[role=${el.getAttribute('role')}]` : el.localName
     const t = text(el).slice(0, 48)
-    if (t) return `${name} "${t}"`
+    if (t) return `${name} “${t}”`
     const parent = el.closest('[id], [aria-label], section, main, nav, header, footer')
     return `${name}${parent && parent !== el ? ` (${parent.localName}${parent.id ? `#${parent.id}` : ''} içinde)` : ''}`
   }
@@ -152,6 +152,21 @@ export function measure({ checks, app, touch, limit, colors }: MeasureOptions): 
       if (!wide || !tall) report('dokunma', e, `Dokunma alanı ${Math.round(r.width)} × ${Math.round(r.height)} px; en az 44 × 44 olmalı.`)
     }
     window.scrollTo({ left: from[0], top: from[1], behavior: 'instant' })
+  }
+
+  if (on('sinif')) {
+    // Tailwind bilmediği sınıfı sessizce geçer. Sayfadaki sınıfların CSS karşılığı var mı diye bakılır.
+    const known = new Set<string>()
+    let readable = true
+    const walk = (rules: CSSRuleList) => {
+      for (const r of rules) {
+        if (r instanceof CSSStyleRule) for (const m of r.selectorText.matchAll(/\.((?:\\[\da-f]{1,6}\s?|\\.|[\w-]|[^\x00-\x7f])+)/g)) known.add(m[1]!)
+        if ('cssRules' in r) walk((r as CSSGroupingRule).cssRules)
+      }
+    }
+    for (const s of document.styleSheets) try { walk(s.cssRules) } catch { readable = false } // başka adresten gelen CSS okunamaz
+    const utility = /^(?:[^\s:]+:)*!?-?(?:bg|text|border|rounded|shadow|font|duration|ease|gap|size|w|h|p[xytrbl]?|m[xytrbl]?|min-[wh]|max-[wh])-[^\s]+$/
+    if (readable) for (const e of all('body [class]')) for (const c of e.classList) if (utility.test(c) && !known.has(CSS.escape(c))) report('sinif', e, `“${c}” sınıfının CSS karşılığı yok; hiçbir şey yapmıyor. Yazımına bak.`)
   }
 
   if (on('yazi-boyu')) for (const e of leaves) { const size = parseFloat(style(e).fontSize); if (size < 11.9 && !hidden(e) && !offscreen(e)) report('yazi-boyu', e, `Yazı ${size.toFixed(1)} px; en az 12 olmalı.`) }
@@ -294,7 +309,8 @@ export function measure({ checks, app, touch, limit, colors }: MeasureOptions): 
     const viewport = document.querySelector<HTMLMetaElement>('meta[name=viewport]')?.content ?? ''
     if (!viewport.includes('width=device-width')) report('belge', null, 'viewport etiketi yok; telefonda sayfa küçücük görünür.')
     if (/user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(\.0)?\b/.test(viewport)) report('belge', null, 'viewport yakınlaştırmayı kapatıyor. Az gören kullanıcı okuyamaz.')
-    if (!app && (document.querySelector<HTMLMetaElement>('meta[name=description]')?.content ?? '').trim().length < 20) report('belge', null, 'meta description yok. Arama sonucunda rastgele bir cümle görünür.')
+    const description = document.querySelector<HTMLMetaElement>('meta[name=description]')?.content.trim() ?? ''
+    if (!app && description.length < 20) report('belge', null, `meta description ${description ? 'çok kısa' : 'yok'}. Arama sonucunda rastgele bir cümle görünür.`)
   }
 
   const accent = (el: Element) => { const i = document.createElement('i'); i.style.backgroundColor = 'var(--avlu-accent)'; el.append(i); const c = style(i).backgroundColor; i.remove(); return c }
@@ -302,7 +318,7 @@ export function measure({ checks, app, touch, limit, colors }: MeasureOptions): 
     const solid = controls.filter((e) => e.matches('a, button') && scope.contains(e) && text(e).length > 1 && !e.closest('[role=dialog], [role=tablist], [role=group], td, li') && e.getBoundingClientRect().height > 26 && style(e).backgroundColor === accent(e.parentElement!))
     const groups = new Map<Element, HTMLElement[]>()
     for (const e of solid) { const g = (app ? null : e.closest('section')) ?? scope; groups.set(g, [...(groups.get(g) ?? []), e]) }
-    for (const list of groups.values()) if (list.length > 1) report('tek-dugme', list[1]!, `${app ? 'Ekranda' : 'Bölümde'} ${list.length} dolgulu düğme var (${list.map((e) => `"${text(e).slice(0, 24)}"`).join(', ')}). Asıl eylem tek olsun, ötekiler outline ya da soft.`)
+    for (const list of groups.values()) if (list.length > 1) report('tek-dugme', list[1]!, `${app ? 'Ekranda' : 'Bölümde'} ${list.length} dolgulu düğme var (${list.map((e) => `“${text(e).slice(0, 24)}”`).join(', ')}). Asıl eylem tek olsun, ötekiler outline ya da soft.`)
   }
 
   if (on('etkin-menu')) {
@@ -352,7 +368,7 @@ export function measure({ checks, app, touch, limit, colors }: MeasureOptions): 
     for (const e of all<HTMLAnchorElement>('a')) {
       const href = e.getAttribute('href')
       if (href === null) { if (visible(e) && !e.closest('[aria-disabled=true]')) report('baglanti', e, 'Bağlantının adresi yok.'); continue }
-      if (/^\s*(#|javascript:.*)?\s*$/.test(href)) report('baglanti', e, `Adresi "${href}"; hiçbir yere gitmiyor.`)
+      if (/^\s*(#|javascript:.*)?\s*$/.test(href)) report('baglanti', e, `Adresi “${href}”; hiçbir yere gitmiyor.`)
       else if (href.startsWith('#') && href !== '#top' && !document.getElementById(decodeURIComponent(href.slice(1)))) report('baglanti', e, `${href} bu sayfada yok.`)
     }
   }

@@ -25,7 +25,7 @@ export function ChipGroup<V extends string>({ legend, hideLegend, items, value, 
   hideLegend?: boolean
   items: ChipItem<V>[]
   value: readonly V[]
-  onValueChange: (value: V[]) => void
+  onValueChange: (value: NoInfer<V>[]) => void
   multiple?: boolean
   scroll?: boolean
   className?: string

@@ -238,9 +238,9 @@
   }
 }
 
-/* rail: AppShell'in telefon düzeninden çıktığı yer. Yatay tutulan telefon geniştir ama kısadır; çekmecede kalır. */
+/* rail: AppShell'in telefon düzeninden çıktığı yer. Yatay tutulan telefon geniştir ama kısadır; çekmecede kalır. Kâğıtta menü yoktur. */
 @custom-variant rail {
-  @media (min-width: 43.75rem) and ((min-height: 31.25rem) or (pointer: fine)) { @slot; }
+  @media screen and (min-width: 43.75rem) and ((min-height: 31.25rem) or (pointer: fine)) { @slot; }
 }
 
 /* ---------- Tailwind eşlemesi ---------- */
@@ -515,6 +515,19 @@
 
 .avlu-page {
   animation: avlu-page calc(200ms * var(--avlu-motion)) ease-out backwards;
+}
+
+/* avlu-target: bağlantıyla gelinen satır bir an renklenir, göz onu aramaz. */
+.avlu-target {
+  scroll-margin-block: 5rem;
+}
+
+.avlu-target:target {
+  animation: avlu-target calc(1600ms * var(--avlu-motion)) ease-out;
+}
+
+@keyframes avlu-target {
+  from { background-color: var(--avlu-accent-soft); }
 }
 
 /* avlu-shake: yanlış girişte alan bir kez sallanır. avlu-pop: tamamlanan işin işareti büyüyerek gelir. */

@@ -37,6 +37,7 @@ const examples: Record<CheckId, Example> = {
   hiza: { bad: '<h1>Bir</h1><h2>İki</h2><h2 style="margin-left:24px">Kaymış</h2>', good: '<h1>Bir</h1><h2>İki</h2><h2 style="margin-left:400px">Başka sütun</h2>' },
   baglanti: { bad: '<a href="#">Yer tutucu</a> <a href="#yok">Olmayan yer</a>', good: '<a href="#var">Var</a><p id="var">Burada</p>' },
   gorsel: { bad: '<img src="/yok-boyle-bir-gorsel.png" alt="Kırık" width="40" height="40">', good: '<img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" width="40" height="40">' },
+  sinif: { bad: '<p class="text-title rounded-panl">Ad</p>', good: '<p class="rounded-panel text-title-3 hover:bg-sunken [&_svg]:size-5">Ad</p>' },
   izin: { bad: '<p data-avlu-izin="kose">Nedensiz</p>', good: '<p data-avlu-izin="kose: ürünün kendi çizimi">Nedenli</p>' },
 }
 

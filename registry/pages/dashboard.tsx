@@ -102,7 +102,7 @@ export function DashboardPage() {
     <AppFrame
       page="genel"
       orders={count('hazirlaniyor')}
-      commands={orders.map((o) => ({ id: o.id, label: `${o.id} ${o.customer}`, hint: o.item, keywords: o.city, icon: <ClipboardList aria-hidden />, onSelect: () => show(o) }))}
+      commands={orders.map((o) => ({ id: o.id, label: `${o.id} ${o.customer}`, hint: o.item, keywords: o.city, group: 'Siparişler', icon: <ClipboardList aria-hidden />, onSelect: () => show(o) }))}
       panel={
         <SidePanel open={panelOpen && selected !== null} onOpenChange={setPanelOpen} title={selected?.id} resizeKey="siparis">
           {selected && (
