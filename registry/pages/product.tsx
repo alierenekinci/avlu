@@ -39,8 +39,9 @@ function Opening() {
         </Room>
       }
       controls={
-        <label className="mx-auto flex max-w-sm items-center gap-4 text-small text-ink">
+        <label data-avlu-izin="renk: lamba ışığının rengi" className="mx-auto flex max-w-sm items-center gap-4 text-small text-ink">
           <span className="shrink-0">Işığı ayarla</span>
+          {/* avlu-izin: lamba ışığının rengi */}
           <input type="range" min={0} max={100} value={level} onChange={(e) => setLevel(+e.target.value)} className="h-11 w-full cursor-pointer accent-[#ffc987]" />
           <output className="w-12 text-right tabular-nums">%{level}</output>
         </label>
@@ -79,7 +80,8 @@ function Finishes() {
 function Battery() {
   return (
     <div className="px-7 pb-8 md:px-8">
-      <div className="flex h-16 items-stretch gap-1 rounded-2xl border border-line-strong p-1.5">
+      <div data-avlu-izin="renk kose: lamba ışığının rengi, pil dilimleri" className="flex h-16 items-stretch gap-1 rounded-popup border border-line-strong p-1.5">
+        {/* avlu-izin: lamba ışığının rengi */}
         {Array.from({ length: 12 }, (_, i) => <span key={i} className="flex-1 rounded-[0.4rem] bg-[#ffc987]" style={{ opacity: 1 - i * 0.065 }} />)}
       </div>
       <p className="mt-3 flex justify-between text-small text-ink-2"><span>18.00</span><span>06.00</span></p>
@@ -177,7 +179,7 @@ export function ProductPage() {
         </Section>
 
         <Section id="satin-al" tone="sunken" className="pt-0" innerClassName="pt-section">
-          <Card tone="surface" className="grid items-center gap-8 rounded-[1.75rem] p-8 md:grid-cols-[1fr_auto] md:p-12">
+          <Card tone="surface" className="grid items-center gap-8 rounded-card p-8 md:grid-cols-[1fr_auto] md:p-12">
             <div>
               <h2 className="text-title-2 font-semibold">Kandil, 3.450 TL</h2>
               <p className="mt-3 max-w-[32em] text-lead text-ink-2">Üç iş gününde kargoda. Beğenmezsen 30 gün içinde ücretsiz geri gönder.</p>

@@ -21,7 +21,7 @@ export function Footer({ brand, groups, notes, legal }: FooterProps) {
                 <h2 className="font-medium text-ink">{g.title}</h2>
                 <ul className="mt-2">
                   {g.links.map((l) => (
-                    <li key={l.label}><a href={l.href} className="inline-flex min-h-8 items-center rounded-sm hover:text-ink hover:underline hover:underline-offset-4 pointer-coarse:min-h-11">{l.label}</a></li>
+                    <li key={l.label}><a href={l.href} className="inline-flex min-h-8 items-center rounded-sm hover:text-ink hover:underline hover:underline-offset-4 pointer-coarse:min-h-11 pointer-coarse:min-w-11">{l.label}</a></li>
                   ))}
                 </ul>
               </nav>

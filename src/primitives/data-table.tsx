@@ -1,10 +1,12 @@
 'use client'
-import { ArrowDown, ArrowUp, ChevronDown, ChevronsUpDown, Search } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, ChevronsUpDown } from 'lucide-react'
 import { Fragment, useDeferredValue, useId, useMemo, useState, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { useLabels, useLocale } from '../lib/provider.tsx'
 import { fold, nodeText } from '../lib/text.ts'
 import { Button } from './button.tsx'
+import { CheckMark } from './checkbox.tsx'
+import { SearchField } from './search-field.tsx'
 
 export interface Column<T> {
   id: string
@@ -20,11 +22,19 @@ export interface Column<T> {
 
 const hidden = { md: 'hidden @xl:table-cell', lg: 'hidden @3xl:table-cell' }
 
+/** Dar yerde satır karta döner: ilk sütun başlık, gerisi "ad: değer" satırı, adsız sütun (eylem) sağ üst köşe. */
+const card = {
+  row: '@max-xl:relative @max-xl:block @max-xl:px-panel @max-xl:py-3',
+  cell: '@max-xl:flex @max-xl:justify-between @max-xl:gap-6 @max-xl:px-0 @max-xl:py-1 @max-xl:text-right @max-xl:first:pl-0 @max-xl:last:pr-0 @max-xl:before:shrink-0 @max-xl:before:text-ink-2 @max-xl:before:content-[attr(data-label)]',
+  title: '@max-xl:justify-start @max-xl:pr-24 @max-xl:text-left @max-xl:text-body @max-xl:font-semibold @max-xl:before:hidden',
+  corner: '@max-xl:absolute @max-xl:top-2 @max-xl:right-2 @max-xl:before:hidden',
+}
+
 /**
- * Veri tablosu: arama (Türkçe harf duyarsız), sıralama, açılan ayrıntı satırı, parça parça gösterim.
- * Sığmazsa yalnız tablo yatay kayar, sayfa kaymaz.
+ * Veri tablosu: arama (Türkçe harf duyarsız), sıralama, satır seçme, açılan ayrıntı satırı, parça parça gösterim.
+ * Sığmazsa yalnız tablo yatay kayar, sayfa kaymaz. `narrow="cards"` verilirse dar yerde her satır karta döner.
  */
-export function DataTable<T>({ columns, rows, rowKey, label, search, searchText, details, rowName, step = 50, empty, pinned, className }: {
+export function DataTable<T>({ columns, rows, rowKey, label, search, searchText, details, rowName, step = 50, empty, pinned, narrow = 'scroll', selected, onSelectedChange, bulkActions, className }: {
   columns: Column<T>[]
   rows: T[]
   rowKey: (row: T) => string | number
@@ -42,6 +52,13 @@ export function DataTable<T>({ columns, rows, rowKey, label, search, searchText,
   empty?: ReactNode
   /** Çok sütunlu tablo: ilk sütun ve başlık yerinde kalır, tablo ekran boyunu aşmaz */
   pinned?: boolean
+  /** Telefonda satırlar karşılaştırılmıyor, tek tek okunuyorsa `cards`. Gizlenen sütunlar da kartta görünür */
+  narrow?: 'scroll' | 'cards'
+  /** Verilirse satırlar seçilir; değerler `rowKey` sonuçlarıdır */
+  selected?: readonly (string | number)[]
+  onSelectedChange?: (keys: (string | number)[]) => void
+  /** Seçim varken tablonun üstünde çıkan düğmeler */
+  bulkActions?: ReactNode
   className?: string
 }) {
   const t = useLabels()
@@ -77,32 +94,43 @@ export function DataTable<T>({ columns, rows, rowKey, label, search, searchText,
   const visible = sorted.slice(0, limit)
   const rest = sorted.length - visible.length
 
+  const cards = narrow === 'cards'
+  const count = selected?.length ?? 0
+  const keys = sorted.map(rowKey)
+  const all = count > 0 && keys.every((k) => selected?.includes(k))
+  const cellHidden = (c: Column<T>) => c.hideBelow && (cards ? (c.hideBelow === 'lg' ? '@xl:@max-3xl:hidden' : undefined) : hidden[c.hideBelow])
+  const extra = (details ? 1 : 0) + (selected ? 1 : 0)
+  /** Kartta sağ üst köşe doluysa (eylem ya da ayrıntı düğmesi) seçim kutusu onun soluna kayar. */
+  const corner = details !== undefined || columns.some((c) => !c.header)
+
   if (rows.length === 0 && empty) return <>{empty}</>
 
   return (
     <div className={cn('@container min-w-0', className)}>
       {showSearch && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-panel pb-3">
-          <label className="relative w-full max-w-72">
-            <span className="sr-only">{t.searchTable}</span>
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-2" aria-hidden />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => { setQuery(e.target.value); setLimit(step) }}
-              placeholder={t.searchTable}
-              className="h-control w-full rounded-field bg-sunken pr-3 pl-9 text-small text-ink placeholder:text-ink-2 pointer-coarse:text-[1rem]"
-            />
-          </label>
-          <span className="text-caption text-ink-2 tabular-nums" aria-live="polite">
-            {words.length ? t.rowsFiltered(filtered.length, rows.length) : t.rows(rows.length)}
-          </span>
+        <SearchField
+          className="px-panel pb-3"
+          label={t.searchTable}
+          value={query}
+          onValueChange={(q) => { setQuery(q); setLimit(step) }}
+          status={words.length ? t.rowsFiltered(filtered.length, rows.length) : t.rows(rows.length)}
+        />
+      )}
+      {selected && count > 0 && (
+        <div className="flex min-h-13 flex-wrap items-center gap-x-4 gap-y-2 border-t border-line bg-accent-soft px-panel py-1.5 text-small">
+          <span role="status" className="tabular-nums">{t.selected(count)}</span>
+          <div className="ml-auto flex flex-wrap items-center gap-2">{bulkActions}<Button size="sm" variant="plain" onClick={() => onSelectedChange?.([])}>{t.clearSelection}</Button></div>
         </div>
       )}
       <div className={cn('relative overflow-x-auto focus-visible:-outline-offset-2', pinned && 'max-h-[calc(100dvh-6rem)] overflow-y-auto')} tabIndex={0} role="region" aria-label={label}>
-        <table className="w-full border-collapse text-small">
-          <thead>
-            <tr className="border-y border-line">
+        <table className={cn('w-full border-collapse text-small', cards && '@max-xl:block')}>
+          <thead className={cards ? '@max-xl:sr-only' : undefined}>
+            <tr className="border-y border-line pointer-coarse:h-12">
+              {selected && (
+                <th scope="col" className="w-11 pl-panel">
+                  <CheckMark className="align-middle" aria-label={t.selectAll} checked={all} indeterminate={count > 0 && !all} onCheckedChange={() => onSelectedChange?.(all ? [] : keys)} />
+                </th>
+              )}
               {details && <th scope="col" className="w-11"><span className="sr-only">{t.details}</span></th>}
               {columns.map((c) => {
                 const active = sort?.id === c.id
@@ -130,16 +158,26 @@ export function DataTable<T>({ columns, rows, rowKey, label, search, searchText,
               })}
             </tr>
           </thead>
-          <tbody>
+          <tbody className={cards ? '@max-xl:block' : undefined}>
             {visible.map((row) => {
               const k = rowKey(row)
               const isOpen = open.has(k)
               const detailId = `${baseId}-${k}`
               return (
                 <Fragment key={k}>
-                  <tr className={cn('border-b border-line last:border-0 hover:bg-sunken/60', isOpen && 'bg-sunken/60')}>
+                  <tr className={cn('border-b border-line last:border-0 hover:bg-sunken/60 pointer-coarse:h-12', isOpen && 'bg-sunken/60', selected?.includes(k) && 'bg-accent-soft hover:bg-accent-soft', cards && card.row)}>
+                    {selected && (
+                      <td className={cn('w-11 pl-panel', cards && '@max-xl:absolute @max-xl:top-3.5 @max-xl:w-auto @max-xl:p-0', cards && (corner ? '@max-xl:right-12' : '@max-xl:right-panel'))}>
+                        <CheckMark
+                          className="align-middle"
+                          aria-label={t.selectRow(rowName?.(row) ?? String(k))}
+                          checked={selected.includes(k)}
+                          onCheckedChange={() => onSelectedChange?.(selected.includes(k) ? selected.filter((x) => x !== k) : [...selected, k])}
+                        />
+                      </td>
+                    )}
                     {details && (
-                      <td className="pl-2">
+                      <td className={cn('pl-2', cards && '@max-xl:absolute @max-xl:top-2 @max-xl:right-2 @max-xl:p-0')}>
                         <Button
                           variant="plain"
                           size="icon-sm"
@@ -148,19 +186,19 @@ export function DataTable<T>({ columns, rows, rowKey, label, search, searchText,
                           aria-label={`${rowName?.(row) ?? k} ${t.details}`}
                           onClick={() => setOpen((o) => { const n = new Set(o); if (!n.delete(k)) n.add(k); return n })}
                         >
-                          <ChevronDown className={cn('text-ink-2 transition-transform duration-200 motion-reduce:transition-none', isOpen && 'rotate-180')} aria-hidden />
+                          <ChevronDown className={cn('text-ink-2 transition-transform duration-move', isOpen && 'rotate-180')} aria-hidden />
                         </Button>
                       </td>
                     )}
-                    {columns.map((c) => (
-                      <td key={c.id} className={cn('px-3 py-2.5 align-middle first:pl-panel last:pr-panel', c.align === 'end' && 'text-right tabular-nums', c.hideBelow && hidden[c.hideBelow], pinned && 'whitespace-nowrap', pinned && c === columns[0] && !details && 'sticky left-0 z-1 max-w-[44vw] border-r border-line bg-surface whitespace-normal', c.className)}>
+                    {columns.map((c, i) => (
+                      <td key={c.id} data-label={cards ? c.header : undefined} className={cn('px-3 py-2.5 align-middle first:pl-panel last:pr-panel', c.align === 'end' && 'text-right tabular-nums', cards && card.cell, cards && i === 0 && card.title, cards && !c.header && card.corner, cellHidden(c), pinned && 'whitespace-nowrap', pinned && c === columns[0] && !details && 'sticky left-0 z-1 max-w-[44vw] border-r border-line bg-surface whitespace-normal', c.className)}>
                         {c.cell(row)}
                       </td>
                     ))}
                   </tr>
                   {details && isOpen && (
-                    <tr id={detailId} className="border-b border-line bg-sunken/60 last:border-0">
-                      <td colSpan={columns.length + 1} className="p-0">
+                    <tr id={detailId} className={cn('border-b border-line bg-sunken/60 last:border-0', cards && '@max-xl:block')}>
+                      <td colSpan={columns.length + extra} className={cn('p-0', cards && '@max-xl:block')}>
                         <div className="sticky left-0 w-[100cqw] px-panel py-4">{details(row)}</div>
                       </td>
                     </tr>
@@ -169,7 +207,7 @@ export function DataTable<T>({ columns, rows, rowKey, label, search, searchText,
               )
             })}
             {visible.length === 0 && (
-              <tr><td colSpan={columns.length + (details ? 1 : 0)} className="px-panel py-10 text-center text-ink-2">{t.noMatch}</td></tr>
+              <tr><td colSpan={columns.length + extra} className="px-panel py-10 text-center text-ink-2">{t.noMatch}</td></tr>
             )}
           </tbody>
         </table>

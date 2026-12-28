@@ -105,12 +105,13 @@ export function Room({ level, color, dusk = 0, table = 'h-[16%]', children, clas
   children: React.ReactNode
   className?: string
 }) {
-  const fade = 'absolute inset-0 transition-opacity duration-700'
+  const fade = 'absolute inset-0 transition-opacity duration-stage'
   return (
     <div className={cn('absolute inset-0 overflow-hidden', className)}>
       <div className={fade} style={{ opacity: dusk, background: 'linear-gradient(#5b6f7d, #c79a78 84%, #6b4a38 84.2%, #4a3328)' }} />
       <div className={fade} style={{ opacity: level * 0.75, background: `radial-gradient(58% 62% at 50% 64%, color-mix(in oklab, ${color} 46%, transparent), transparent 72%)` }} />
-      <div className={cn('absolute inset-x-0 bottom-0 bg-black/35', table)} />
+      {/* avlu-izin: çizimin gölgesi, iki temada da aynı */}
+      <div className={cn('absolute inset-x-0 bottom-0 bg-[#000]/35', table)} />
       {children}
     </div>
   )

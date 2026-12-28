@@ -47,7 +47,7 @@ export function Gallery({ title, label, items, previousLabel = 'Önceki', nextLa
       >
         {items.map((g, i) => (
           <li key={i} className="w-[min(82vw,34rem)] shrink-0 snap-start">
-            <div className="aspect-4/5 overflow-hidden rounded-[1.75rem] bg-sunken sm:aspect-5/4">{g.visual}</div>
+            <div className="aspect-4/5 overflow-hidden rounded-card bg-sunken sm:aspect-5/4">{g.visual}</div>
             <p className="mt-4 max-w-[30em] text-body text-ink-2">{g.caption}</p>
           </li>
         ))}

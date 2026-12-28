@@ -17,7 +17,7 @@ export function Select<V extends string = string>({ options, value, defaultValue
   options: SelectOption<V>[]
   value?: V | null
   defaultValue?: V
-  onValueChange?: (value: V) => void
+  onValueChange?: (value: NoInfer<V>) => void
   placeholder?: ReactNode
   name?: string
   disabled?: boolean

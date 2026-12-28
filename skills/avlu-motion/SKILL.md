@@ -10,7 +10,7 @@ description: avlu sayfasına animasyon, geçiş ya da kaydırma anlatımı ekler
 1. **Ne anlatacak?** Tek cümleyle yaz: "Lambanın ışığı gün içinde değişiyor". Cümle yoksa hareket ekleme, kullanıcıya nedenini söyle.
 2. **Say.** Sayfadaki `Reveal`, `StickyScroll` ve `animate-` kullanımlarını bul. `Reveal` üçten fazlaysa önce azalt.
 3. **En basit aracı seç:**
-   - Durum değişimi → CSS `transition`
+   - Durum değişimi → CSS `transition` ve süre token'ı (`duration-base`, `duration-enter`, `duration-exit`)
    - Adım adım anlatım → `npx avlu-kit add sticky-scroll`
    - Kaydırmaya bağlı sürekli değişim → `useScrollProgress` ve `--progress`
      ```tsx
@@ -20,4 +20,4 @@ description: avlu sayfasına animasyon, geçiş ya da kaydırma anlatımı ekler
      </div>
      ```
    - Ziyaretçinin kendisinin denediği bir kontrol (kaydırıcı, renk seçimi) çoğu zaman otomatik animasyondan iyidir.
-4. **Dene.** Hareket azaltılmışken içerik eksiksiz mi? Telefonda sahne ekranın yarısından çoğunu kaplayıp metni itiyor mu? Hızlı kaydırınca doğru adımda mı duruyor?
+4. **Dene.** Hareket azaltılmışken içerik eksiksiz mi? (`avlu.spec.ts` içindeki "açılış" testi bunu ölçer.) Telefonda sahne ekranın yarısından çoğunu kaplayıp metni itiyor mu? Hızlı kaydırınca doğru adımda mı duruyor?

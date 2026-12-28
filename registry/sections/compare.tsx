@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 export interface CompareProps {
   /** Ekran okuyucu için tablo adı */
@@ -9,7 +9,10 @@ export interface CompareProps {
   no?: string
 }
 
-/** Yan yana karşılaştırma. Telefonda ilk sütun sabit kalır, diğerleri yana kayar. */
+/**
+ * Yan yana karşılaştırma. Telefonda satır adı değerlerin üstüne çıkar, iki ya da üç ürün yana kaydırmadan karşılaştırılır.
+ * Geniş ekranda ilk sütun sabit kalır.
+ */
 export function Compare({ label, columns, rows, yes = 'Var', no = 'Yok' }: CompareProps) {
   const cell = (v: ReactNode | boolean) =>
     v === true ? (
@@ -17,14 +20,16 @@ export function Compare({ label, columns, rows, yes = 'Var', no = 'Yok' }: Compa
     ) : v === false ? (
       <><span aria-hidden className="text-ink-2">–</span><span className="sr-only">{no}</span></>
     ) : v
+  // Izgaraya dönen tablo ekran okuyucuda tablo olmaktan çıkmasın diye roller açık yazılır.
+  const row = 'max-sm:grid max-sm:grid-cols-[repeat(var(--columns),minmax(7.5rem,1fr))] max-sm:gap-x-4 max-sm:px-gutter'
   return (
-    <div className="relative -mx-gutter overflow-x-auto px-gutter" role="region" aria-label={label} tabIndex={0}>
-      <table className="w-full min-w-[40rem] border-collapse text-left">
-        <thead>
-          <tr className="align-bottom">
-            <td className="sticky left-0 z-1 w-[28%] min-w-36 bg-ground" />
+    <div className="relative -mx-gutter overflow-x-auto" role="region" aria-label={label} tabIndex={0}>
+      <table role="table" className="w-full border-collapse text-left max-sm:block max-sm:w-max max-sm:min-w-full sm:min-w-[40rem]" style={{ '--columns': columns.length } as CSSProperties}>
+        <thead role="rowgroup" className="max-sm:block">
+          <tr role="row" className={`align-bottom ${row}`}>
+            <td role="cell" className="sticky left-0 z-1 w-[28%] min-w-40 bg-ground max-sm:hidden" />
             {columns.map((c, i) => (
-              <th key={i} scope="col" className="px-4 pb-6 font-normal">
+              <th key={i} role="columnheader" scope="col" className="pb-6 font-normal sm:px-4 sm:last:pr-gutter">
                 <span className="block text-title-3 font-semibold">{c.name}</span>
                 {c.note && <span className="mt-1 block text-small text-ink-2">{c.note}</span>}
                 {c.action && <span className="mt-4 block">{c.action}</span>}
@@ -32,11 +37,11 @@ export function Compare({ label, columns, rows, yes = 'Var', no = 'Yok' }: Compa
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup" className="max-sm:block">
           {rows.map((r) => (
-            <tr key={r.label} className="border-t border-line">
-              <th scope="row" className="sticky left-0 z-1 bg-ground py-4 pr-4 text-small font-normal text-ink-2">{r.label}</th>
-              {r.values.map((v, i) => <td key={i} className="px-4 py-4 text-body">{cell(v)}</td>)}
+            <tr key={r.label} role="row" className={`border-t border-line ${row}`}>
+              <th role="rowheader" scope="row" className="sticky left-0 z-1 bg-ground pt-4 text-small font-normal text-ink-2 max-sm:left-gutter max-sm:col-span-full max-sm:w-fit sm:py-4 sm:pr-4 sm:pl-gutter">{r.label}</th>
+              {r.values.map((v, i) => <td key={i} role="cell" className="text-body max-sm:pt-1 max-sm:pb-4 sm:px-4 sm:py-4 sm:last:pr-gutter">{cell(v)}</td>)}
             </tr>
           ))}
         </tbody>

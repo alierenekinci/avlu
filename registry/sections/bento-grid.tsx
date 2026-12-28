@@ -21,7 +21,7 @@ export function BentoGrid({ items }: { items: BentoItem[] }) {
           key={i}
           data-theme={b.tone === 'ink' ? 'dark' : undefined}
           className={cn(
-            'relative flex flex-col overflow-hidden rounded-[1.75rem]',
+            'relative flex flex-col overflow-hidden rounded-card',
             span[b.span ?? 2],
             b.visual && b.span !== 6 && 'min-h-80',
             b.tone === 'ink' ? 'bg-surface' : b.tone === 'accent' ? 'bg-accent text-accent-ink' : 'bg-sunken',

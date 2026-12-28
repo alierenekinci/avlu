@@ -10,15 +10,16 @@ import { Pricing } from '../sections/pricing'
 export function PricingPage() {
   return (
     <>
-      <Navbar brand="Defter" links={[{ label: 'Planlar', href: '#planlar' }, { label: 'Karşılaştır', href: '#karsilastir' }, { label: 'Sorular', href: '#sorular' }]} action={{ label: 'Ücretsiz dene', href: '#planlar' }} />
+      <Navbar brand="Defter" links={[{ label: 'Planlar', href: '#planlar' }, { label: 'Karşılaştır', href: '#karsilastir' }, { label: 'Sorular', href: '#sorular' }]} secondary={{ label: 'Giriş yap', href: '/giris' }} action={{ label: 'Ücretsiz dene', href: '/kurulum' }} />
       <main id="top">
         <Section id="planlar" className="pt-[clamp(3.5rem,2rem+5vw,7rem)]">
           <SectionHeading as="h1" title="Tezgâh sayına göre öde" lead="Her planda sipariş sayısı sınırsız. İstediğin ay plan değiştirir ya da bırakırsın." className="mb-9" />
           <Pricing
+            level={2}
             plans={[
-              { name: 'Tek tezgâh', text: 'Kendi başına çalışan ustalar için.', monthly: 0, yearly: 0, features: ['1 kullanıcı', 'Sipariş ve teslim takibi', 'Excel aktarımı'], action: { label: 'Ücretsiz başla', href: '#planlar' } },
-              { name: 'Atölye', text: 'Birkaç kişilik ekipler ve düzenli siparişler için.', monthly: 490, yearly: 390, recommended: true, features: ['8 kullanıcı', 'Malzeme takibi ve uyarı', 'Müşteriye kısa mesaj', 'Aylık kazanç raporu'], action: { label: '30 gün ücretsiz dene', href: '#planlar' } },
-              { name: 'İmalathane', text: 'Birden çok üretim yeri olanlar için.', monthly: 1290, yearly: 1050, features: ['Sınırsız kullanıcı', 'Birden çok depo', 'Yetki ve onay adımları', 'Telefonla destek'], action: { label: 'Bizimle görüş', href: '#planlar' } },
+              { name: 'Tek tezgâh', text: 'Kendi başına çalışan ustalar için.', monthly: 0, yearly: 0, features: ['1 kullanıcı', 'Sipariş ve teslim takibi', 'Excel aktarımı'], action: { label: 'Ücretsiz başla', href: '/kurulum' } },
+              { name: 'Atölye', text: 'Birkaç kişilik ekipler ve düzenli siparişler için.', monthly: 490, yearly: 390, recommended: true, features: ['8 kullanıcı', 'Malzeme takibi ve uyarı', 'Müşteriye kısa mesaj', 'Aylık kazanç raporu'], action: { label: '30 gün ücretsiz dene', href: '/kurulum' } },
+              { name: 'İmalathane', text: 'Birden çok üretim yeri olanlar için.', monthly: 1290, yearly: 1050, features: ['Sınırsız kullanıcı', 'Birden çok depo', 'Yetki ve onay adımları', 'Telefonla destek'], action: { label: 'Bizimle görüş', href: '/iletisim' } },
             ]}
           />
         </Section>
@@ -51,7 +52,7 @@ export function PricingPage() {
         <Section>
           <div className="flex flex-wrap items-center justify-between gap-6">
             <h2 className="max-w-[16em] text-title-2 font-semibold">Hangi planın uyduğundan emin değilsen ücretsiz olanla başla</h2>
-            <Button render={<a href="#planlar" />}>Ücretsiz başla</Button>
+            <Button render={<a href="/kurulum" />}>Ücretsiz başla</Button>
           </div>
         </Section>
       </main>

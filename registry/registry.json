@@ -1,22 +1,42 @@
 {
   "sections": {
-    "navbar": "Üst çubuk; telefonda tam ekran menü",
+    "announcement-bar": "Sayfanın en üstünde, kapatınca hatırlanan duyuru",
+    "navbar": "Üst çubuk; geniş ekranda açılan menü, telefonda tam ekran",
     "hero": "Yazılım ve hizmet için açılış",
     "product-hero": "Ürün açılışı: dev ad, tek cümle, ürünün kendisi",
     "sticky-scroll": "Kaydırma anlatımı: görsel sabit, metin akar",
     "bento-grid": "Farklı boyda özellik kutuları",
     "feature-row": "Metin ve görsel yan yana",
+    "flow": "Numaralı akış: nasıl çalışır",
+    "browser-frame": "Ürün ekranını tarayıcı penceresinde gösterir",
+    "product-clip": "Ekrana girince oynayan sessiz ürün klibi",
+    "card-grid": "Yazı, örnek ya da ürün kartları; kart sayısına uyar",
     "stats": "Ölçülmüş değerler listesi",
     "gallery": "Yana kaydırılan görseller",
     "compare": "Model ya da plan karşılaştırma tablosu",
     "pricing": "Planlar, aylık/yıllık seçimi",
     "faq": "Sık sorulanlar",
-    "footer": "Alt bilgi ve dipnotlar"
+    "cta": "Sayfa sonundaki tek çağrı",
+    "contact-form": "İletişim formu: eksik alana odaklanır, sonucu yerinde gösterir",
+    "consent-banner": "Çerez izni; kabul ve ret eşit",
+    "footer": "Alt bilgi ve dipnotlar",
+    "setup-checklist": "Yeni hesabın ilk işleri",
+    "whats-new": "Sürüm başına bir kez açılan yenilik penceresi",
+    "limit-dialog": "Plan sınırı dolunca: kullanım, yenilenme, üst plan",
+    "feedback": "Yerinde geri bildirim: işe yaradı mı, neden; 0-10 arası tek soru"
   },
   "pages": {
     "product": "Örnek: ürün tanıtım sayfası (Kandil)",
     "saas": "Örnek: yazılım ana sayfası (Defter)",
     "pricing-page": "Örnek: fiyatlandırma sayfası",
-    "dashboard": "Örnek: sipariş paneli"
+    "article": "Örnek: içindekilerli yazı sayfası",
+    "contact": "Örnek: iletişim sayfası",
+    "sign-in": "Örnek: giriş ve tek kullanımlık kod",
+    "onboarding": "Örnek: üç adımlı kurulum",
+    "dashboard": "Örnek: sipariş paneli",
+    "customers": "Örnek: liste ekranı (arama, süzgeç, toplu eylem)",
+    "customer": "Örnek: kayıt ayrıntısı (bölümler, dosya, not)",
+    "messages": "Örnek: yazışma ekranı",
+    "settings": "Örnek: anında kaydolan ayarlar"
   }
 }

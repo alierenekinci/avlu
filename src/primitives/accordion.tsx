@@ -24,10 +24,10 @@ export function Accordion({ items, defaultOpen, multiple = true, className }: {
           <Base.Header>
             <Base.Trigger className="group flex min-h-14 w-full cursor-pointer items-center justify-between gap-6 py-4 text-left text-lead font-medium text-ink">
               {i.title}
-              <Plus className="size-5 shrink-0 text-ink-2 transition-transform duration-250 ease-avlu group-data-panel-open:rotate-45" aria-hidden />
+              <Plus className="size-5 shrink-0 text-ink-2 transition-transform duration-move ease-avlu group-data-panel-open:rotate-45" aria-hidden />
             </Base.Trigger>
           </Base.Header>
-          <Base.Panel className="h-(--accordion-panel-height) overflow-hidden transition-[height] duration-250 ease-avlu data-ending-style:h-0 data-starting-style:h-0">
+          <Base.Panel className="h-(--accordion-panel-height) overflow-hidden transition-[height] duration-move ease-avlu data-ending-style:h-0 data-starting-style:h-0">
             <div className="max-w-read pb-6 text-body text-ink-2">{i.content}</div>
           </Base.Panel>
         </Base.Item>

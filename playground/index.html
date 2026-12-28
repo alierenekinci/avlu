@@ -2,11 +2,13 @@
 <html lang="tr">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="avlu tasarım kitinin bileşenleri ve örnek sayfaları" />
     <title>avlu</title>
     <meta name="claude:search" content="avlu tasarım kitinin önizlemesi. Üstteki düğmelerle bir masa lambası tanıtım sayfası, yazılım ana sayfası, fiyat sayfası, sipariş paneli ve bileşen kataloğu arasında geçilir; açık ve koyu tema vardır. React ve Tailwind CSS bileşen kütüphanesi, design system, UI kit." />
     <script>
-      try { if (localStorage.getItem('avlu:theme') === 'dark') document.documentElement.classList.add('dark') } catch {}
+      // appearanceScript ile aynı iş; Vite'ın düz HTML dosyası paketten import edemez.
+      try { var a = JSON.parse(localStorage.getItem('avlu:appearance')) || {}, d = document.documentElement; d.classList.toggle('dark', a.theme === 'dark' || (a.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)); if (a.accent) d.dataset.accent = a.accent; if (a.motion === 'reduce') d.dataset.motion = 'reduce'; if (a.textSize && a.textSize !== 'normal') d.dataset.textSize = a.textSize } catch {}
     </script>
   </head>
   <body>

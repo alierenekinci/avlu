@@ -5,7 +5,7 @@ Apple'ın ürün sayfalarındaki gibi sakin ve ferah tanıtım sayfaları ile s�
 
 ## Gerekenler
 
-React 19, Tailwind CSS 4, Node.js 20.19 ya da üstü. Vite ve Next.js ile çalışır.
+React 19, Tailwind CSS 4.1 ya da üstü, Node.js 20.19 ya da üstü. Vite ve Next.js ile çalışır.
 
 ## Kurulum
 
@@ -42,7 +42,34 @@ npx avlu-kit add hero pricing     # src/components/avlu/sections/ altına kopyal
 npx avlu-kit add product          # örnek sayfayı bütün bölümleriyle ekler
 ```
 
-Claude Code ile: "Bu marka için tanıtım sayfası yap" demen yeterli; `avlu-build-page` skill'i devreye girer.
+## Denetim
+
+Tasarım kurallarını kodda denetle:
+
+```bash
+npx avlu-kit check                # hata varsa dosya ve satırı yazar
+npx avlu-kit check --baseline     # eski projede: bugünküleri kaydet, sonra yalnız yenisini hata say
+```
+
+Kurduğun siteyi tarayıcıda denetle:
+
+```bash
+npx avlu-kit test                 # sayfalarını bulur, tests/avlu.spec.ts dosyasını yazar
+npx playwright test               # her sayfayı 11 ekran boyunda, açık ve koyu temada ölçer
+```
+
+Taşan sayfa, kesilen yazı, örtülen düğme, küçük dokunma alanı, düşük kontrast, bozuk başlık sırası, kırık bağlantı ve benzerleri testi düşürür. Neyin ölçüldüğü ve nasıl izin verildiği: [Test kuralları](rules/test.md).
+
+## Claude Code ile
+
+| Sen dersin | Devreye giren skill |
+|---|---|
+| "Bu marka için tanıtım sayfası yap" | `avlu-build-page` |
+| "Bu ekranın testlerini yaz" | `avlu-write-tests` |
+| "Tasarımı incele" | `avlu-design-review` |
+| "Bu ekranı avlu'ya geçir" | `avlu-migrate-ui` |
+| "Kitte olmayan bir takvim lazım" | `avlu-add-component` |
+| "Kaydırdıkça ürün değişsin" | `avlu-motion` |
 
 ## Güncelleme
 
@@ -58,14 +85,19 @@ Projene kopyaladığın bölümler değişmez.
 - [Bileşenler](docs/bilesenler.md)
 - [Tema ve marka rengi](docs/tema.md)
 - [Tasarım kuralları](rules/tasarim.md)
+- [Uygulama ekranı kuralları](rules/ekran.md)
+- [Tanıtım sitesi kuralları](rules/tanitim.md)
+- [Telefon kuralları](rules/mobil.md)
+- [Hareket](rules/hareket.md), [metin](rules/metin.md)
+- [Test kuralları](rules/test.md)
 
 ## Geliştirme
 
 ```bash
 npm install
 npm run dev            # önizleme sitesi
-npm run check          # tip, kontrast, erişilebilirlik ve klavye testleri
-npm run test:install   # paketi boş Vite ve Next.js projelerine kurup derler
+npm run check          # tip ve birim testleri, klavye, 13 örnek sayfanın görünüm ve yapı testleri
+npm run test:install   # paketi boş Vite ve Next.js projelerine kurar, derler, yazılan testleri çalıştırır
 ```
 
 Testler Chromium ister: `npx playwright install chromium`. Kurulu bir tarayıcı için `CHROMIUM_PATH` değişkenini ver.

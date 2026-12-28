@@ -18,15 +18,16 @@
   --avlu-ink: #10191b;
   --avlu-ink-2: #536063;
 
-  --avlu-accent: #0b6b72;
-  --avlu-accent-hover: #08565c;
-  --avlu-accent-ink: #ffffff;
-  --avlu-accent-soft: #e0f0f0;
+  --avlu-accent: var(--avlu-light-accent);
+  --avlu-accent-hover: var(--avlu-light-accent-hover);
+  --avlu-accent-ink: var(--avlu-light-accent-ink);
+  --avlu-accent-soft: var(--avlu-light-accent-soft);
 
   --avlu-ok: #1f6f43;
   --avlu-ok-soft: #e2f3e9;
   --avlu-warn: #835300;
   --avlu-warn-soft: #fdf0d3;
+  --avlu-warn-fill: #b87a00;
   --avlu-danger: #b3261e;
   --avlu-danger-soft: #fde9e7;
 
@@ -35,34 +36,116 @@
 
   /* Zemini beyaz çekilmiş ürün görselleri iki temada da beyazda durur. */
   --avlu-media: #ffffff;
+
+  /* Grafik serileri. Sırası değişmez: yan yana gelen iki renk, renk körlüğünde de ayrılır. */
+  --avlu-chart-1: #00839c;
+  --avlu-chart-2: #de6630;
+  --avlu-chart-3: #6a52d4;
+  --avlu-chart-4: #bd8400;
+  --avlu-chart-5: #cc4a86;
 }
 
-.dark,
-[data-theme='dark'] {
-  color-scheme: dark;
+/* Koyu tema yalnız ekranda: kâğıda açık tema basılır. */
+@media screen {
+  .dark,
+  [data-theme='dark'] {
+    color-scheme: dark;
 
-  --avlu-ground: #0c1113;
-  --avlu-surface: #151c1e;
-  --avlu-sunken: #070b0c;
-  --avlu-line: #283335;
-  --avlu-line-strong: #6f8083;
-  --avlu-ink: #edf3f3;
-  --avlu-ink-2: #9dacae;
+    --avlu-ground: #0c1113;
+    --avlu-surface: #151c1e;
+    --avlu-sunken: #070b0c;
+    --avlu-line: #283335;
+    --avlu-line-strong: #6f8083;
+    --avlu-ink: #edf3f3;
+    --avlu-ink-2: #9dacae;
 
-  --avlu-accent: #5cc2c8;
-  --avlu-accent-hover: #82d5d9;
-  --avlu-accent-ink: #04191b;
-  --avlu-accent-soft: #12373a;
+    --avlu-accent: var(--avlu-dark-accent);
+    --avlu-accent-hover: var(--avlu-dark-accent-hover);
+    --avlu-accent-ink: var(--avlu-dark-accent-ink);
+    --avlu-accent-soft: var(--avlu-dark-accent-soft);
 
-  --avlu-ok: #6fd09a;
-  --avlu-ok-soft: #12301f;
-  --avlu-warn: #e9b65a;
-  --avlu-warn-soft: #362708;
-  --avlu-danger: #ff9a90;
-  --avlu-danger-soft: #3f1714;
+    --avlu-ok: #6fd09a;
+    --avlu-ok-soft: #12301f;
+    --avlu-warn: #e9b65a;
+    --avlu-warn-soft: #362708;
+    --avlu-warn-fill: #d9a03a;
+    --avlu-danger: #ff9a90;
+    --avlu-danger-soft: #3f1714;
 
-  --avlu-shadow-float: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -8px rgb(0 0 0 / 0.6);
-  --avlu-scrim: rgb(0 0 0 / 0.6);
+    --avlu-shadow-float: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -8px rgb(0 0 0 / 0.6);
+    --avlu-scrim: rgb(0 0 0 / 0.6);
+
+    --avlu-chart-1: #14a0b5;
+    --avlu-chart-2: #e0713c;
+    --avlu-chart-3: #9182ec;
+    --avlu-chart-4: #c98e10;
+    --avlu-chart-5: #dc5d92;
+  }
+}
+
+/*
+ * Vurgu rengi. Hazır olanlar <html data-accent="blue"> ile seçilir; iki temanın değeri birlikte gelir.
+ * Marka rengi için --avlu-accent ve üç eşini projede ez: docs/tema.md
+ */
+:root {
+  --avlu-light-accent: #0b6b72;
+  --avlu-light-accent-hover: #08565c;
+  --avlu-light-accent-ink: #ffffff;
+  --avlu-light-accent-soft: #e0f0f0;
+  --avlu-dark-accent: #5cc2c8;
+  --avlu-dark-accent-hover: #82d5d9;
+  --avlu-dark-accent-ink: #04191b;
+  --avlu-dark-accent-soft: #12373a;
+}
+
+:root[data-accent='blue'] {
+  --avlu-light-accent: #1f5fbf;
+  --avlu-light-accent-hover: #174a97;
+  --avlu-light-accent-soft: #e4edfa;
+  --avlu-dark-accent: #8ab4f0;
+  --avlu-dark-accent-hover: #aac9f5;
+  --avlu-dark-accent-ink: #08182e;
+  --avlu-dark-accent-soft: #182c49;
+}
+
+:root[data-accent='plum'] {
+  --avlu-light-accent: #7a2e6b;
+  --avlu-light-accent-hover: #5f2153;
+  --avlu-light-accent-soft: #f6e7f2;
+  --avlu-dark-accent: #dd9fcd;
+  --avlu-dark-accent-hover: #e9bcdd;
+  --avlu-dark-accent-ink: #2a0b23;
+  --avlu-dark-accent-soft: #411c38;
+}
+
+:root[data-accent='olive'] {
+  --avlu-light-accent: #55651a;
+  --avlu-light-accent-hover: #414e12;
+  --avlu-light-accent-soft: #edf1da;
+  --avlu-dark-accent: #b9cb70;
+  --avlu-dark-accent-hover: #cddb93;
+  --avlu-dark-accent-ink: #161b04;
+  --avlu-dark-accent-soft: #2c3410;
+}
+
+:root[data-accent='rust'] {
+  --avlu-light-accent: #a1421c;
+  --avlu-light-accent-hover: #803313;
+  --avlu-light-accent-soft: #fbe9e1;
+  --avlu-dark-accent: #f0a07c;
+  --avlu-dark-accent-hover: #f5bca2;
+  --avlu-dark-accent-ink: #2c0e03;
+  --avlu-dark-accent-soft: #47200f;
+}
+
+:root[data-accent='graphite'] {
+  --avlu-light-accent: #3d474a;
+  --avlu-light-accent-hover: #2a3234;
+  --avlu-light-accent-soft: #e6eaeb;
+  --avlu-dark-accent: #b9c4c7;
+  --avlu-dark-accent-hover: #d2dadc;
+  --avlu-dark-accent-ink: #101618;
+  --avlu-dark-accent-soft: #2a3336;
 }
 
 /*
@@ -77,6 +160,9 @@
   --avlu-radius-button: 999px;
   --avlu-radius-field: 0.75rem;
   --avlu-radius-panel: 1.5rem;
+  --avlu-radius-popup: 0.875rem;
+  --avlu-radius-dialog: 1.25rem;
+  --avlu-radius-card: 1.75rem;
   --avlu-panel: clamp(1.25rem, 0.9rem + 1.6vw, 2rem);
   --avlu-text-body: 1.0625rem;
   --avlu-text-small: 0.9375rem;
@@ -89,6 +175,9 @@
   --avlu-radius-button: 0.5rem;
   --avlu-radius-field: 0.5rem;
   --avlu-radius-panel: 0.75rem;
+  --avlu-radius-popup: 0.75rem;
+  --avlu-radius-dialog: 1rem;
+  --avlu-radius-card: 1.25rem;
   --avlu-panel: 1rem;
   --avlu-text-body: 0.9375rem;
   --avlu-text-small: 0.875rem;
@@ -103,11 +192,71 @@
   }
 }
 
+/* Büyük yazı adımları. Gövde ve küçük yazı yoğunluğa bağlıdır, yukarıda durur. */
+:root {
+  --avlu-text-caption: 0.8125rem;
+  --avlu-text-lead: clamp(1.1875rem, 1.1rem + 0.45vw, 1.4375rem);
+  --avlu-text-title-3: clamp(1.25rem, 1.15rem + 0.5vw, 1.625rem);
+  --avlu-text-title-2: clamp(1.75rem, 1.4rem + 1.6vw, 2.75rem);
+  --avlu-text-title-1: clamp(2.375rem, 1.7rem + 3.1vw, 4.25rem);
+  --avlu-text-display: clamp(3.25rem, 1.6rem + 7.4vw, 8rem);
+}
+
+/* Kullanıcının tercihleri. useAppearance <html> üzerine yazar. */
+:root {
+  /* 0,0001: hareket azaltıldı, bütün geçişler anında biter. */
+  --avlu-motion: 1;
+  --avlu-text-scale: 1;
+
+  /* Çentik ve ana ekran çizgisi. Uygulama kabuğu (Capacitor gibi) kendi değerini yazabilir. */
+  --avlu-safe-top: env(safe-area-inset-top, 0px);
+  --avlu-safe-right: env(safe-area-inset-right, 0px);
+  --avlu-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --avlu-safe-left: env(safe-area-inset-left, 0px);
+
+  /* Bölüm zemini sayfaya karışırken kullanılan, yerel temadan etkilenmeyen zemin */
+  --avlu-page: var(--avlu-ground);
+}
+
+:root[data-text-size='small'] { --avlu-text-scale: 0.9375; }
+:root[data-text-size='large'] { --avlu-text-scale: 1.125; }
+:root[data-motion='reduce'] { --avlu-motion: 0.0001; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --avlu-motion: 0.0001; }
+}
+
+/* motion-reduce: sistem ayarına ek olarak kullanıcının uygulamadaki tercihini de dinler. */
+@custom-variant motion-reduce {
+  @media (prefers-reduced-motion: reduce) { @slot; }
+  :root[data-motion='reduce'] & { @slot; }
+}
+
+@custom-variant motion-safe {
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion='reduce']) & { @slot; }
+  }
+}
+
+/* rail: AppShell'in telefon düzeninden çıktığı yer. Yatay tutulan telefon geniştir ama kısadır; çekmecede kalır. Kâğıtta menü yoktur. */
+@custom-variant rail {
+  @media screen and (min-width: 43.75rem) and ((min-height: 31.25rem) or (pointer: fine)) { @slot; }
+}
+
 /* ---------- Tailwind eşlemesi ---------- */
 @theme {
   --font-sans: -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Inter', 'Segoe UI', system-ui, sans-serif;
+  /* Marka başlık fontu: projede @theme { --font-heading: … } */
+  --font-heading: var(--font-sans);
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   --ease-avlu: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Küçük parçanın köşesi. Büyüğü aşağıda: popup, dialog, panel, card. */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
   --container-page: 70rem;
   --container-wide: 90rem;
   --container-read: 42rem;
@@ -129,37 +278,58 @@
   --color-ok-soft: var(--avlu-ok-soft);
   --color-warn: var(--avlu-warn);
   --color-warn-soft: var(--avlu-warn-soft);
+  /* Çubuk ve nokta gibi yazı taşımayan uyarı dolgusu */
+  --color-warn-fill: var(--avlu-warn-fill);
   --color-danger: var(--avlu-danger);
   --color-danger-soft: var(--avlu-danger-soft);
   --color-scrim: var(--avlu-scrim);
   --color-media: var(--avlu-media);
+  --color-chart-1: var(--avlu-chart-1);
+  --color-chart-2: var(--avlu-chart-2);
+  --color-chart-3: var(--avlu-chart-3);
+  --color-chart-4: var(--avlu-chart-4);
+  --color-chart-5: var(--avlu-chart-5);
 
-  /* Yazı ölçeği: 8 adım. Başka boyut yazılmaz (text-[13px] yok). */
-  --text-caption: 0.8125rem;
+  /* Süreler. Kapanan parça exit, açılan enter kullanır: kapanış hep daha kısadır. */
+  --transition-duration-fast: calc(100ms * var(--avlu-motion));
+  --transition-duration-base: calc(150ms * var(--avlu-motion));
+  --transition-duration-exit: calc(200ms * var(--avlu-motion));
+  --transition-duration-move: calc(250ms * var(--avlu-motion));
+  --transition-duration-enter: calc(300ms * var(--avlu-motion));
+  --transition-duration-stage: calc(600ms * var(--avlu-motion));
+  --default-transition-duration: calc(150ms * var(--avlu-motion));
+
+  /* Yazı ölçeği: 8 adım. Başka boyut yazılmaz (text-[13px] yok). Okunan dört adım kullanıcının tercihiyle büyür. */
+  --text-caption: calc(var(--avlu-text-caption) * var(--avlu-text-scale));
   --text-caption--line-height: 1.4;
-  --text-small: var(--avlu-text-small);
+  --text-small: calc(var(--avlu-text-small) * var(--avlu-text-scale));
   --text-small--line-height: 1.45;
-  --text-body: var(--avlu-text-body);
+  --text-body: calc(var(--avlu-text-body) * var(--avlu-text-scale));
   --text-body--line-height: 1.55;
-  --text-lead: clamp(1.1875rem, 1.1rem + 0.45vw, 1.4375rem);
+  --text-lead: calc(var(--avlu-text-lead) * var(--avlu-text-scale));
   --text-lead--line-height: 1.45;
   --text-lead--letter-spacing: -0.008em;
-  --text-title-3: clamp(1.25rem, 1.15rem + 0.5vw, 1.625rem);
+  --text-title-3: var(--avlu-text-title-3);
   --text-title-3--line-height: 1.25;
   --text-title-3--letter-spacing: -0.014em;
-  --text-title-2: clamp(1.75rem, 1.4rem + 1.6vw, 2.75rem);
+  --text-title-2: var(--avlu-text-title-2);
   --text-title-2--line-height: 1.12;
   --text-title-2--letter-spacing: -0.022em;
-  --text-title-1: clamp(2.375rem, 1.7rem + 3.1vw, 4.25rem);
+  --text-title-1: var(--avlu-text-title-1);
   --text-title-1--line-height: 1.05;
   --text-title-1--letter-spacing: -0.03em;
-  --text-display: clamp(3.25rem, 1.6rem + 7.4vw, 8rem);
+  --text-display: var(--avlu-text-display);
   --text-display--line-height: 0.98;
   --text-display--letter-spacing: -0.042em;
 
   --radius-button: var(--avlu-radius-button);
+  /* İç içe köşe: 4 px boşluklu kutunun içindeki parça. */
+  --radius-button-inner: max(0.25rem, calc(var(--avlu-radius-button) - 0.25rem));
   --radius-field: var(--avlu-radius-field);
   --radius-panel: var(--avlu-radius-panel);
+  --radius-popup: var(--avlu-radius-popup);
+  --radius-dialog: var(--avlu-radius-dialog);
+  --radius-card: var(--avlu-radius-card);
   --shadow-float: var(--avlu-shadow-float);
 
   --spacing-control: var(--avlu-control);
@@ -168,6 +338,9 @@
   --spacing-panel: var(--avlu-panel);
   --spacing-gutter: clamp(1.25rem, 0.6rem + 2.6vw, 3rem);
   --spacing-section: clamp(5rem, 3.2rem + 7vw, 10rem);
+  /* Bölüm başlığı ile içeriği arası; yan yana iki sütunun arası */
+  --spacing-heading: clamp(2.5rem, 1.6rem + 3vw, 4.5rem);
+  --spacing-columns: clamp(2rem, 1rem + 3vw, 4rem);
 }
 
 @layer base {
@@ -178,10 +351,62 @@
     -webkit-text-size-adjust: 100%;
     -webkit-font-smoothing: antialiased;
     scroll-padding-top: 5rem;
+    /* Tarayıcının kendi çizdiği onay kutusu, kaydırıcı ve kaydırma çubuğu */
+    accent-color: var(--avlu-accent);
+    scrollbar-color: color-mix(in oklab, var(--avlu-line-strong) 60%, transparent) transparent;
   }
 
   body {
     background: var(--avlu-ground);
+    overflow-wrap: break-word;
+  }
+
+  /* Sınıf verilmeyen yazı da ölçekte kalır. <html> dışarıda: onun yazı boyutu rem'in kendisidir. */
+  body,
+  [data-density]:not(:root) {
+    font-size: calc(var(--avlu-text-body) * var(--avlu-text-scale));
+    line-height: 1.55;
+  }
+
+  /*
+   * Taşma kalkanı. Boşluksuz uzun ad (dosya, bağlantı, e-posta) ızgara sütununu ekranın dışına iter:
+   * sütun en az içeriği kadar geniş olmak ister. Sütun daralabilir, sözcük de gerekirse bölünür.
+   */
+  .grid:not(.grid-flow-col) {
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  h1, h2, h3, h4, p, li, dt, dd, legend, figcaption, blockquote {
+    overflow-wrap: anywhere;
+  }
+
+  /* Tabloda sütun sözcüğün ortasından bölünmesin; tablo kendi içinde kayar. */
+  th, td {
+    overflow-wrap: break-word;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--avlu-accent) 28%, transparent);
+  }
+
+  ::file-selector-button {
+    margin-right: 0.75rem;
+    height: var(--avlu-control-sm);
+    padding-inline: calc(var(--avlu-control-x) * 0.8);
+    border-radius: var(--avlu-radius-button);
+    background: var(--avlu-sunken);
+    color: var(--avlu-ink);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  /* Simge çizgisi her boyda aynı kalınlıkta görünür. */
+  .lucide {
+    stroke-width: var(--avlu-icon-stroke, 1.5px);
+  }
+
+  .lucide > * {
+    vector-effect: non-scaling-stroke;
   }
 
   /* Yerel tema (gece sahnesi gibi) yazı rengini de taşır. */
@@ -190,6 +415,7 @@
   }
 
   h1, h2, h3 {
+    font-family: var(--font-heading);
     text-wrap: balance;
   }
 
@@ -214,13 +440,137 @@
 }
 
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .avlu-reveal {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion='reduce']) .avlu-reveal {
       animation: avlu-reveal linear both;
       animation-timeline: view();
       animation-range: entry 5% cover 24%;
     }
   }
+}
+
+/* avlu-late: bekleme göstergesi 300 ms sonra belirir; kısa işte ekran yanıp sönmez. */
+@keyframes avlu-late {
+  from { opacity: 0; }
+}
+
+@keyframes avlu-busy-label {
+  to { opacity: 0; }
+}
+
+.avlu-late {
+  animation: avlu-late 150ms 300ms backwards;
+}
+
+.avlu-busy-label {
+  animation: avlu-busy-label 1ms 300ms forwards;
+}
+
+/* avlu-fade-x: yana kayan şeridin görünmeyen ucu solar. Taşma yoksa etkisizdir. */
+@property --avlu-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --avlu-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes avlu-fade-x {
+  0% { --avlu-fade-start: 0px; --avlu-fade-end: 2rem; }
+  8%, 92% { --avlu-fade-start: 2rem; --avlu-fade-end: 2rem; }
+  100% { --avlu-fade-start: 2rem; --avlu-fade-end: 0px; }
+}
+
+@supports (animation-timeline: scroll()) {
+  .avlu-fade-x {
+    mask-image: linear-gradient(to right, transparent, black var(--avlu-fade-start), black calc(100% - var(--avlu-fade-end)), transparent);
+    animation: avlu-fade-x linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+/* avlu-fade-y: aynı şey dikey kayan liste için (menü, süzgeç listesi). */
+@keyframes avlu-fade-y {
+  0% { --avlu-fade-start: 0px; --avlu-fade-end: 1.5rem; }
+  8%, 92% { --avlu-fade-start: 1.5rem; --avlu-fade-end: 1.5rem; }
+  100% { --avlu-fade-start: 1.5rem; --avlu-fade-end: 0px; }
+}
+
+@supports (animation-timeline: scroll()) {
+  .avlu-fade-y {
+    mask-image: linear-gradient(to bottom, transparent, black var(--avlu-fade-start), black calc(100% - var(--avlu-fade-end)), transparent);
+    animation: avlu-fade-y linear both;
+    animation-timeline: scroll(self block);
+  }
+}
+
+/* avlu-page: uygulamada sayfa değişince içerik belirir. Bitince öğede dönüşüm kalmaz. */
+@keyframes avlu-page {
+  from { opacity: 0; translate: 0 4px; }
+}
+
+.avlu-page {
+  animation: avlu-page calc(200ms * var(--avlu-motion)) ease-out backwards;
+}
+
+/* avlu-target: bağlantıyla gelinen satır bir an renklenir, göz onu aramaz. */
+.avlu-target {
+  scroll-margin-block: 5rem;
+}
+
+.avlu-target:target {
+  animation: avlu-target calc(1600ms * var(--avlu-motion)) ease-out;
+}
+
+@keyframes avlu-target {
+  from { background-color: var(--avlu-accent-soft); }
+}
+
+/* avlu-shake: yanlış girişte alan bir kez sallanır. avlu-pop: tamamlanan işin işareti büyüyerek gelir. */
+@keyframes avlu-shake {
+  20%, 60% { translate: -4px 0; }
+  40%, 80% { translate: 4px 0; }
+}
+
+@keyframes avlu-pop {
+  from { scale: 0.6; opacity: 0; }
+}
+
+.avlu-shake {
+  animation: avlu-shake calc(320ms * var(--avlu-motion)) ease-in-out;
+}
+
+.avlu-pop {
+  animation: avlu-pop calc(200ms * var(--avlu-motion)) var(--ease-avlu);
+}
+
+/* avlu-flow: ne kadar kaldığı bilinmeyen işin şeridi. Hareket azken yarı dolu ve durgun kalır. */
+@keyframes avlu-flow {
+  from { translate: -100% 0; }
+  to { translate: 250% 0; }
+}
+
+.avlu-flow {
+  width: 40%;
+  animation: avlu-flow 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avlu-flow { animation: none; }
+}
+
+:root[data-motion='reduce'] .avlu-flow {
+  animation: none;
+}
+
+/* Tema değişirken renkler birlikte geçer; useAppearance kısa süreliğine ekler. */
+:root[data-theme-fade],
+:root[data-theme-fade] * {
+  transition: background-color 200ms, color 200ms, border-color 200ms, fill 200ms, stroke 200ms !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -229,4 +579,74 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+:root[data-motion='reduce'] :is([data-avlu], [data-avlu] *) {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* ---------- Düzen yardımcıları ---------- */
+
+/* avlu-hit: görünen boy küçük kalır, parmakla dokunulan alan en az 44 px olur. Aralarında en az 8 px bırak. */
+@media (pointer: coarse) {
+  .avlu-hit {
+    position: relative;
+  }
+
+  .avlu-hit::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    translate: -50% -50%;
+  }
+}
+
+/* avlu-blend: bölüm zemini sayfaya yumuşak karışır; Section blend kullanır. */
+.avlu-blend {
+  background-image:
+    linear-gradient(to bottom, var(--avlu-page), transparent min(6rem, 20%)),
+    linear-gradient(to top, var(--avlu-page), transparent min(6rem, 20%));
+}
+
+/* avlu-prose: yazı sayfası. İçinde düz HTML durur; Prose bileşeni kullanır. */
+.avlu-prose {
+  max-width: 40rem;
+  color: var(--avlu-ink);
+  font-size: calc(1.0625rem * var(--avlu-text-scale));
+  line-height: 1.65;
+}
+
+.avlu-prose > :first-child { margin-top: 0; }
+.avlu-prose > :last-child { margin-bottom: 0; }
+.avlu-prose :where(p, ul, ol, blockquote, table, pre, figure) { margin-block: 1.1em; }
+.avlu-prose :where(h2, h3, h4) { font-weight: 600; scroll-margin-top: 6rem; }
+.avlu-prose :where(h2) { margin-top: 2.2em; margin-bottom: 0.5em; font-size: 1.5em; line-height: 1.25; letter-spacing: -0.014em; }
+.avlu-prose :where(h3) { margin-top: 1.8em; margin-bottom: 0.4em; font-size: 1.2em; line-height: 1.35; }
+.avlu-prose :where(h4) { margin-top: 1.6em; margin-bottom: 0.3em; }
+.avlu-prose :where(ul, ol) { padding-left: 1.4em; }
+.avlu-prose :where(ul) { list-style: disc; }
+.avlu-prose :where(ol) { list-style: decimal; }
+.avlu-prose :where(li) { margin-block: 0.35em; }
+.avlu-prose :where(li)::marker { color: var(--avlu-ink-2); }
+.avlu-prose :where(a:not([class])) { color: var(--avlu-accent); text-decoration: underline; text-underline-offset: 0.2em; }
+.avlu-prose :where(blockquote) { padding-left: 1.1em; border-left: 2px solid var(--avlu-line-strong); }
+.avlu-prose :where(hr) { margin-block: 2.5em; border: 0; border-top: 1px solid var(--avlu-line); }
+.avlu-prose :where(code) { font-family: var(--font-mono); font-size: 0.9em; }
+.avlu-prose :where(pre) { overflow-x: auto; padding: 1em; border-radius: var(--avlu-radius-field); background: var(--avlu-sunken); font-size: 0.9em; }
+.avlu-prose :where(img, video) { max-width: 100%; height: auto; border-radius: var(--avlu-radius-field); }
+.avlu-prose :where(figcaption) { margin-top: 0.6em; color: var(--avlu-ink-2); font-size: 0.85em; }
+/* Geniş tablo yalnız kendi içinde kayar. */
+.avlu-prose :where(table) { display: block; overflow-x: auto; border-collapse: collapse; font-size: 0.9em; font-variant-numeric: tabular-nums; }
+.avlu-prose :where(th) { padding: 0.55em 0.75em; border-bottom: 1px solid var(--avlu-line-strong); text-align: left; font-weight: 600; }
+.avlu-prose :where(td) { padding: 0.55em 0.75em; border-bottom: 1px solid var(--avlu-line); }
+
+@media print {
+  html, body { background: #ffffff; }
+  thead { display: table-header-group; }
+  tr, figure { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
 }

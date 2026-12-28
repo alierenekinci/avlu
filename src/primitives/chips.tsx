@@ -25,7 +25,7 @@ export function ChipGroup<V extends string>({ legend, hideLegend, items, value, 
   hideLegend?: boolean
   items: ChipItem<V>[]
   value: readonly V[]
-  onValueChange: (value: V[]) => void
+  onValueChange: (value: NoInfer<V>[]) => void
   multiple?: boolean
   scroll?: boolean
   className?: string
@@ -39,7 +39,7 @@ export function ChipGroup<V extends string>({ legend, hideLegend, items, value, 
   return (
     <fieldset className={cn('min-w-0', className)}>
       <legend className={cn(hideLegend ? 'sr-only' : 'mb-2 text-small font-semibold text-ink')}>{legend}</legend>
-      <div className={cn('flex gap-1.5', scroll ? '-m-0.5 [scrollbar-width:none] overflow-x-auto p-0.5 md:flex-wrap' : 'flex-wrap')}>
+      <div className={cn('flex gap-1.5', scroll ? 'avlu-fade-x -m-0.5 [scrollbar-width:none] overflow-x-auto p-0.5 md:flex-wrap' : 'flex-wrap')}>
         {visible.map((i) => {
           const on = value.includes(i.value)
           return (

@@ -1,7 +1,7 @@
 'use client'
 import { Field as Base } from '@base-ui/react/field'
 import { Input as BaseInput } from '@base-ui/react/input'
-import type { ComponentProps, ReactNode } from 'react'
+import { useCallback, useLayoutEffect, useRef, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { useLabels } from '../lib/provider.tsx'
 
@@ -41,6 +41,26 @@ export function Input({ className, ...props }: Omit<ComponentProps<typeof BaseIn
   return <BaseInput className={cn(controlClass, 'h-control', className)} {...props} />
 }
 
-export function Textarea({ className, rows = 4, ...props }: ComponentProps<'textarea'>) {
-  return <Base.Control render={<textarea rows={rows} {...props} />} className={cn(controlClass, 'resize-y py-2.5', className)} />
+/** Yazıldıkça büyüyen alan. Tarayıcı kendisi büyütüyorsa (field-sizing) hiçbir şey yapmaz. */
+export function useAutoSize(enabled: boolean, value: unknown) {
+  const ref = useRef<HTMLTextAreaElement>(null)
+  const resize = useCallback(() => {
+    const el = ref.current
+    if (!enabled || !el || CSS.supports('field-sizing', 'content')) return
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`
+  }, [enabled])
+  useLayoutEffect(resize, [resize, value])
+  return { ref, resize }
+}
+
+/** `autoSize`: `rows` satırla başlar, yazıldıkça büyür, ekranın %40'ında durup içinde kayar. */
+export function Textarea({ className, rows = 4, autoSize = false, onInput, style, ...props }: ComponentProps<'textarea'> & { autoSize?: boolean }) {
+  const { ref, resize } = useAutoSize(autoSize, props.value)
+  return (
+    <Base.Control
+      render={<textarea ref={ref} rows={rows} onInput={(e) => { resize(); onInput?.(e) }} style={autoSize ? { minHeight: `calc(${rows}lh + 1.375rem)`, ...style } : style} {...props} />}
+      className={cn(controlClass, 'py-2.5', autoSize ? 'field-sizing-content max-h-[40svh] resize-none' : 'resize-y', className)}
+    />
+  )
 }
