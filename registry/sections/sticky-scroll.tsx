@@ -39,7 +39,7 @@ export function StickyScroll({ steps, visual, theme, className }: StickyScrollPr
               ref={(el) => { items.current[i] = el }}
               className="flex min-h-[52svh] flex-col justify-center md:min-h-[calc(100svh-3.5rem)]"
             >
-              <h3 className={cn('text-title-2 font-semibold transition-colors duration-stage', i === active ? 'text-ink' : 'text-ink-2')}>{s.title}</h3>
+              <h2 className={cn('text-title-2 font-semibold transition-colors duration-stage', i === active ? 'text-ink' : 'text-ink-2')}>{s.title}</h2>
               <p className="mt-4 max-w-[30em] text-lead text-ink-2">{s.text}</p>
             </li>
           ))}

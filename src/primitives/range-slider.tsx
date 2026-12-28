@@ -30,7 +30,7 @@ export function RangeSlider({ label, value, onValueChange, onCommit, min = 0, ma
       className={cn('min-w-0', className)}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <span className="text-small font-semibold">{label}</span>
+        <span className="min-w-0 text-small font-semibold wrap-anywhere">{label}</span>
         <span className="text-small tabular-nums" aria-hidden>{format(value[0])} – {format(value[1])}</span>
       </div>
       <Base.Control className="flex h-11 w-full cursor-pointer touch-none items-center select-none">

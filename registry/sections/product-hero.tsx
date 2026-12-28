@@ -23,7 +23,7 @@ export function ProductHero({ name, tagline, actions, visual, controls, theme, c
         <p className="mx-auto mt-4 max-w-[38em] text-lead text-ink-2">{tagline}</p>
         {actions && <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">{actions}</div>}
       </div>
-      <div className="relative -z-0 min-h-0 flex-1">{visual}</div>
+      <div className="relative -z-0 min-h-64 flex-1">{visual}</div>
       {controls && <div className="absolute inset-x-0 bottom-0 z-10 px-gutter pb-4">{controls}</div>}
     </section>
   )

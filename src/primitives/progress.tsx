@@ -39,7 +39,7 @@ export function Progress({ label, hideLabel, value, max = 100, detail, segments,
   return (
     <Base.Root value={value} max={max} locale={locale} getAriaValueText={(_, v) => (v === null ? '' : typeof detail === 'string' ? detail : format.percent(v / max))} className={cn('min-w-0', className)}>
       <div className={cn('mb-1.5 flex items-baseline justify-between gap-4 text-small', hideLabel && 'sr-only')}>
-        <Base.Label className="min-w-0 font-medium">{label}</Base.Label>
+        <Base.Label className="min-w-0 font-medium wrap-anywhere">{label}</Base.Label>
         <span className="shrink-0 text-ink-2 tabular-nums">{detail ?? (value === null ? null : format.percent(value / max))}</span>
       </div>
       {parts ? (
@@ -71,7 +71,7 @@ export function Meter({ label, value, max, detail, note, className }: {
   return (
     <BaseMeter.Root value={Math.min(value, max)} max={max} aria-valuetext={detail} className={cn('min-w-0', className)}>
       <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-4 text-small">
-        <BaseMeter.Label className="font-medium">{label}</BaseMeter.Label>
+        <BaseMeter.Label className="min-w-0 font-medium wrap-anywhere">{label}</BaseMeter.Label>
         <span className="text-ink-2 tabular-nums">{detail}</span>
       </div>
       <BaseMeter.Track className={cn('block h-1.5 overflow-hidden rounded-full', track)}>

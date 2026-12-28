@@ -26,7 +26,7 @@ export function Toolbar({ search, filters, filterCount, view, actions, className
   const [open, setOpen] = useState(false)
   const folds = filters != null && filterCount !== undefined
   return (
-    <div className={cn('@container w-full min-w-0 print:hidden', className)}>
+    <div data-avlu-part="toolbar" className={cn('@container w-full min-w-0 print:hidden', className)}>
       <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-3">
         {search}
         {folds && (

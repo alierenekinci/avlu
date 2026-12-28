@@ -125,7 +125,7 @@ export function DataTable<T>({ columns, rows, rowKey, label, search, searchText,
       <div className={cn('relative overflow-x-auto focus-visible:-outline-offset-2', pinned && 'max-h-[calc(100dvh-6rem)] overflow-y-auto')} tabIndex={0} role="region" aria-label={label}>
         <table className={cn('w-full border-collapse text-small', cards && '@max-xl:block')}>
           <thead className={cards ? '@max-xl:sr-only' : undefined}>
-            <tr className="border-y border-line">
+            <tr className="border-y border-line pointer-coarse:h-12">
               {selected && (
                 <th scope="col" className="w-11 pl-panel">
                   <CheckMark className="align-middle" aria-label={t.selectAll} checked={all} indeterminate={count > 0 && !all} onCheckedChange={() => onSelectedChange?.(all ? [] : keys)} />
@@ -165,7 +165,7 @@ export function DataTable<T>({ columns, rows, rowKey, label, search, searchText,
               const detailId = `${baseId}-${k}`
               return (
                 <Fragment key={k}>
-                  <tr className={cn('border-b border-line last:border-0 hover:bg-sunken/60', isOpen && 'bg-sunken/60', selected?.includes(k) && 'bg-accent-soft hover:bg-accent-soft', cards && card.row)}>
+                  <tr className={cn('border-b border-line last:border-0 hover:bg-sunken/60 pointer-coarse:h-12', isOpen && 'bg-sunken/60', selected?.includes(k) && 'bg-accent-soft hover:bg-accent-soft', cards && card.row)}>
                     {selected && (
                       <td className={cn('w-11 pl-panel', cards && '@max-xl:absolute @max-xl:top-3.5 @max-xl:w-auto @max-xl:p-0', cards && (corner ? '@max-xl:right-12' : '@max-xl:right-panel'))}>
                         <CheckMark

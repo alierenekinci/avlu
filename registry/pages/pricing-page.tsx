@@ -15,6 +15,7 @@ export function PricingPage() {
         <Section id="planlar" className="pt-[clamp(3.5rem,2rem+5vw,7rem)]">
           <SectionHeading as="h1" title="Tezgâh sayına göre öde" lead="Her planda sipariş sayısı sınırsız. İstediğin ay plan değiştirir ya da bırakırsın." className="mb-9" />
           <Pricing
+            level={2}
             plans={[
               { name: 'Tek tezgâh', text: 'Kendi başına çalışan ustalar için.', monthly: 0, yearly: 0, features: ['1 kullanıcı', 'Sipariş ve teslim takibi', 'Excel aktarımı'], action: { label: 'Ücretsiz başla', href: '/kurulum' } },
               { name: 'Atölye', text: 'Birkaç kişilik ekipler ve düzenli siparişler için.', monthly: 490, yearly: 390, recommended: true, features: ['8 kullanıcı', 'Malzeme takibi ve uyarı', 'Müşteriye kısa mesaj', 'Aylık kazanç raporu'], action: { label: '30 gün ücretsiz dene', href: '/kurulum' } },

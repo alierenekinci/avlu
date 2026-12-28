@@ -117,7 +117,6 @@ export function MonthCalendar({ label, month, onMonthChange, selected, onSelect,
                   data-day={key}
                   aria-selected={on}
                   aria-current={key === today ? 'date' : undefined}
-                  aria-label={[text({ day: 'numeric', month: 'long', weekday: 'long' }).format(d), off, ...list.map((e) => e.label)].filter(Boolean).join(', ')}
                   title={off}
                   tabIndex={key === stop ? 0 : -1}
                   onFocus={() => setFocused(key)}
@@ -131,9 +130,12 @@ export function MonthCalendar({ label, month, onMonthChange, selected, onSelect,
                     on && 'bg-accent-soft hover:bg-accent-soft',
                   )}
                 >
+                  <span className="sr-only">{text({ weekday: 'long' }).format(d)}, </span>
                   <span className={cn('grid size-6 shrink-0 place-items-center self-center rounded-full text-caption tabular-nums @2xl:self-start', key === today && 'bg-accent font-semibold text-accent-ink')}>{d.getDate()}</span>
+                  <span className="sr-only"> {text({ month: 'long' }).format(d)}{off && `, ${off}`}</span>
                   {list.length > 0 && <span className="flex gap-0.5 @2xl:hidden" aria-hidden>{list.slice(0, 3).map((e, i) => <span key={i} className={cn('size-1.5 rounded-full', dots[e.tone ?? 'accent'])} />)}</span>}
-                  <span className="hidden space-y-0.5 @2xl:block" aria-hidden>
+                  {list.length > 0 && <span className="sr-only @2xl:hidden">{list.map((e) => e.label).join(', ')}</span>}
+                  <span className="hidden space-y-0.5 @2xl:block">
                     {list.slice(0, list.length > 3 ? 2 : 3).map((e, i) => <span key={i} className={cn('block truncate rounded-sm px-1.5 py-px text-caption', tones[e.tone ?? 'accent'])}>{e.label}</span>)}
                     {list.length > 3 && <span className="block px-1.5 text-caption text-ink-2">{t.moreItems(list.length - 2)}</span>}
                   </span>

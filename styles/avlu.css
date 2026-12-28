@@ -192,6 +192,16 @@
   }
 }
 
+/* Büyük yazı adımları. Gövde ve küçük yazı yoğunluğa bağlıdır, yukarıda durur. */
+:root {
+  --avlu-text-caption: 0.8125rem;
+  --avlu-text-lead: clamp(1.1875rem, 1.1rem + 0.45vw, 1.4375rem);
+  --avlu-text-title-3: clamp(1.25rem, 1.15rem + 0.5vw, 1.625rem);
+  --avlu-text-title-2: clamp(1.75rem, 1.4rem + 1.6vw, 2.75rem);
+  --avlu-text-title-1: clamp(2.375rem, 1.7rem + 3.1vw, 4.25rem);
+  --avlu-text-display: clamp(3.25rem, 1.6rem + 7.4vw, 8rem);
+}
+
 /* Kullanıcının tercihleri. useAppearance <html> üzerine yazar. */
 :root {
   /* 0,0001: hareket azaltıldı, bütün geçişler anında biter. */
@@ -290,25 +300,25 @@
   --default-transition-duration: calc(150ms * var(--avlu-motion));
 
   /* Yazı ölçeği: 8 adım. Başka boyut yazılmaz (text-[13px] yok). Okunan dört adım kullanıcının tercihiyle büyür. */
-  --text-caption: calc(0.8125rem * var(--avlu-text-scale));
+  --text-caption: calc(var(--avlu-text-caption) * var(--avlu-text-scale));
   --text-caption--line-height: 1.4;
   --text-small: calc(var(--avlu-text-small) * var(--avlu-text-scale));
   --text-small--line-height: 1.45;
   --text-body: calc(var(--avlu-text-body) * var(--avlu-text-scale));
   --text-body--line-height: 1.55;
-  --text-lead: calc(clamp(1.1875rem, 1.1rem + 0.45vw, 1.4375rem) * var(--avlu-text-scale));
+  --text-lead: calc(var(--avlu-text-lead) * var(--avlu-text-scale));
   --text-lead--line-height: 1.45;
   --text-lead--letter-spacing: -0.008em;
-  --text-title-3: clamp(1.25rem, 1.15rem + 0.5vw, 1.625rem);
+  --text-title-3: var(--avlu-text-title-3);
   --text-title-3--line-height: 1.25;
   --text-title-3--letter-spacing: -0.014em;
-  --text-title-2: clamp(1.75rem, 1.4rem + 1.6vw, 2.75rem);
+  --text-title-2: var(--avlu-text-title-2);
   --text-title-2--line-height: 1.12;
   --text-title-2--letter-spacing: -0.022em;
-  --text-title-1: clamp(2.375rem, 1.7rem + 3.1vw, 4.25rem);
+  --text-title-1: var(--avlu-text-title-1);
   --text-title-1--line-height: 1.05;
   --text-title-1--letter-spacing: -0.03em;
-  --text-display: clamp(3.25rem, 1.6rem + 7.4vw, 8rem);
+  --text-display: var(--avlu-text-display);
   --text-display--line-height: 0.98;
   --text-display--letter-spacing: -0.042em;
 
@@ -348,6 +358,30 @@
 
   body {
     background: var(--avlu-ground);
+    overflow-wrap: break-word;
+  }
+
+  /* Sınıf verilmeyen yazı da ölçekte kalır. <html> dışarıda: onun yazı boyutu rem'in kendisidir. */
+  body,
+  [data-density]:not(:root) {
+    font-size: calc(var(--avlu-text-body) * var(--avlu-text-scale));
+    line-height: 1.55;
+  }
+
+  /*
+   * Taşma kalkanı. Boşluksuz uzun ad (dosya, bağlantı, e-posta) ızgara sütununu ekranın dışına iter:
+   * sütun en az içeriği kadar geniş olmak ister. Sütun daralabilir, sözcük de gerekirse bölünür.
+   */
+  .grid:not(.grid-flow-col) {
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  h1, h2, h3, h4, p, li, dt, dd, legend, figcaption, blockquote {
+    overflow-wrap: anywhere;
+  }
+
+  /* Tabloda sütun sözcüğün ortasından bölünmesin; tablo kendi içinde kayar. */
+  th, td {
     overflow-wrap: break-word;
   }
 

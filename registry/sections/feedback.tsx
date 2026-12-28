@@ -26,7 +26,7 @@ export function Feedback({ question, reasons, onSend, labels: l = defaults }: Fe
       {state === 'done' ? <p className="flex min-h-control-sm items-center text-small" aria-hidden>{l.thanks}</p> : (
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <p className="text-small font-medium">{question}</p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={() => send(true)}><ThumbsUp aria-hidden />{l.yes}</Button>
             <Button variant="outline" size="sm" aria-expanded={state === 'why'} onClick={() => setState('why')}><ThumbsDown aria-hidden />{l.no}</Button>
           </div>

@@ -31,7 +31,7 @@ export function Banner({ tone = 'info', title, children, action, onDismiss, clas
   const t = useLabels()
   const [background, color, Icon] = tones[tone]
   return (
-    <div role={tone === 'danger' ? 'alert' : 'status'} className={cn('flex items-start gap-3 rounded-panel px-panel py-3 text-ink', background, className)}>
+    <div data-avlu-part="banner" role={tone === 'danger' ? 'alert' : 'status'} className={cn('flex items-start gap-3 rounded-panel px-panel py-3 text-ink', background, className)}>
       <span className="flex h-control-sm shrink-0 items-center"><Icon className={cn('size-5', color)} aria-hidden /></span>
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-2">
         <div className="flex min-h-control-sm min-w-0 flex-1 basis-60 flex-col justify-center text-small">

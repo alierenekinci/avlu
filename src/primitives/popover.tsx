@@ -62,7 +62,7 @@ export function Term({ children, definition, className }: { children: ReactNode;
       <Base.Trigger
         openOnHover
         delay={200}
-        className={cn('cursor-help rounded-sm underline decoration-ink-2 decoration-dotted underline-offset-[0.25em]', className)}
+        className={cn('avlu-hit -my-1 cursor-help rounded-sm py-1 underline decoration-ink-2 decoration-dotted underline-offset-[0.25em]', className)}
       >
         {children}
       </Base.Trigger>

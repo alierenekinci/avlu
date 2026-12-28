@@ -25,7 +25,7 @@ export function StatRow({ items, className }: { items: StatItem[]; className?: s
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-line bg-line @3xl:grid-cols-[repeat(var(--n),minmax(0,1fr))]" style={{ '--n': items.length } as React.CSSProperties}>
         {items.map((s, i) => (
           <div key={i} className={cn('relative bg-surface p-panel', s.onSelect && 'transition-colors hover:bg-sunken', s.pressed && 'bg-accent-soft hover:bg-accent-soft', items.length % 2 === 1 && i === items.length - 1 && 'col-span-2 @3xl:col-span-1')}>
-            <dt className="text-small text-ink-2">{s.label}</dt>
+            <dt className={cn('text-small text-ink-2', s.onSelect && '[&_button]:relative [&_button]:z-1')}>{s.label}</dt>
             <dd className="mt-1 text-title-3 font-semibold tabular-nums">
               {s.value === undefined ? (
                 <><span className="sr-only">{t.loading}</span><span className="avlu-late my-1 block h-[1lh] w-20 max-w-full animate-pulse rounded-field bg-sunken motion-reduce:animate-none" aria-hidden /></>

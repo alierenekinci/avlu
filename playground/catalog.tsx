@@ -140,7 +140,7 @@ function Screen() {
       <StatRow items={[{ label: 'Bekleniyor', value: undefined }, { label: 'Alınamadı', value: null, change: 'Kargo servisi yanıt vermedi' }, { label: 'Sıfır', value: 0 }, { label: 'Ciro', value: format.moneyShort(1_376_600) }]} />
       <Steps label="Mağaza kurulumu" current={step} items={[{ label: 'Bilgiler' }, { label: 'Ödeme', description: 'IBAN ve vergi no' }, { label: 'Kargo' }, { label: 'Yayın' }]} />
       <div className="flex gap-2"><Button size="sm" variant="soft" disabled={step === 0} onClick={() => setStep(step - 1)}>Önceki adım</Button><Button size="sm" variant="soft" disabled={step === 4} onClick={() => setStep(step + 1)}>Sonraki adım</Button></div>
-      <div className="grid gap-6 sm:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2">
         <RangeSlider label="Fiyat aralığı" value={range} onValueChange={setRange} min={0} max={6000} step={100} format={format.money} />
         <Field label="Doğrulama kodu" description="Denemek için 123456 yaz." error={codeError}>
           <CodeInput value={code} onValueChange={(v) => { setCode(v); setCodeError('') }} onComplete={(v) => setCodeError(v === '123456' ? '' : 'Kod yanlış. Mesajdaki kodu yeniden kontrol et.')} />

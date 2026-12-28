@@ -4,31 +4,38 @@ Hareket bir şeyi açıklar: ne açıldı, ne değişti, nereden geldi. Açıkla
 
 ## Hangi durumda ne
 
-| Durum | Araç | Açılış | Kapanış |
-|---|---|---|---|
-| Basma, üzerine gelme | `transition-colors` | 150 ms | 150 ms |
-| Menü, balon, seçim | Bileşende hazır | 150 ms | 100 ms |
-| Pencere, kenar paneli, bildirim | Bileşende hazır | 300 ms | 200 ms |
-| Ürünün durum değiştirmesi | `StickyScroll` ya da kullanıcı kontrolü | 500-700 ms | |
-| Bölümün belirmesi | `Reveal` | Kaydırmaya bağlı | |
+| Durum | Süre | Araç |
+|---|---|---|
+| Basma, küçük geri bildirim | `duration-fast` (100 ms) | Bileşende hazır |
+| Üzerine gelme, renk, menü | `duration-base` (150 ms) | `transition-colors` |
+| Bir parçanın yer değiştirmesi | `duration-move` (250 ms) | Kenar çubuğu, `Accordion` |
+| Pencere, panel, bildirim açılışı | `duration-enter` (300 ms) | Bileşende hazır |
+| Hepsinin kapanışı | `duration-exit` (200 ms) | `data-ending-style:duration-exit` |
+| Ürünün durum değiştirmesi | `duration-stage` (600 ms) | `StickyScroll` ya da kullanıcı kontrolü |
+| Bölümün belirmesi | Kaydırmaya bağlı | `Reveal` |
 
-- Kapanış açılıştan kısadır: kullanıcı işini bitirmiştir, bekletme. `data-ending-style:duration-200`.
+- Süreyi sayıyla yazma (`duration-200`): token'lar hareketi azaltma tercihini duyar, sayı duymaz.
+- Kapanış açılıştan kısadır: kullanıcı işini bitirmiştir, bekletme.
 - Klavye kısayoluyla ve günde onlarca kez yapılan iş hareketsizdir (sekme değiştirme, satır seçme).
 - Panel açılıp kapanırken içindeki metin yeniden satır kırmaz: genişliği değil, yeri canlandır.
 - Eğri: `ease-avlu`. Sıçrayan (bounce) eğri yok.
-- Yalnız `opacity`, `translate`, `scale`, `rotate` ve renk canlandırılır. Genişlik ve yükseklik yalnız `Accordion` ve kenar çubuğu gibi yer değiştiren parçada.
-- `Reveal` sayfada en çok iki üç kez. İlk ekrana hiç konmaz.
+- Yalnız `opacity`, `translate`, `scale`, `rotate` ve renk canlandırılır. Genişlik ve yükseklik yalnız `Accordion`, ilerleme çubuğu ve kenar çubuğu gibi yer değiştiren parçada. `transition-all` yazma.
+- `Reveal` sayfada en çok iki üç kez. İlk ekrana hiç konmaz; betik çalışmazsa içerik yine görünür.
 - Kendi kendine dönen, sonsuz animasyon yok (yükleniyor göstergesi dışında).
+- Sayfa girişi yalnız saydamlıktır (`avlu-page`); kayan sayfa içindeki pencereyi yerinden oynatır.
+- Hata, alanı bir kez titretir (`avlu-shake`) ve metni kalır. Titreme tek başına bir şey söylemez.
 
 ## Kaydırma
 
 - Kaydırma hızına ve yönüne dokunma; kaydırmayı ele geçiren kütüphane ekleme.
 - `StickyScroll` 2-4 adım. Bütün metin sayfada durur, yalnız görsel değişir.
 - Sürekli değişim gerekiyorsa `useScrollProgress` `--progress` değişkenini yazar; React'i her karede yeniden çizdirme.
+- Yana kayan şerit dikey tekeri yutmaz: imleç üstündeyken sayfa aşağı kaymaya devam eder.
 
 ## Hareketi azalt
 
-Kullanıcı cihazında hareketi azalttıysa bileşenler anında geçiş yapar, `Reveal` hiç çalışmaz.
-Yazdığın her yeni animasyona `motion-reduce:transition-none` ya da `motion-reduce:animate-none` ekle ve öyle dene.
+Hareketi iki yer azaltır: cihazın ayarı ve uygulamadaki tercih (`useAppearance` → `motion`). İkisinde de bileşenler anında geçiş yapar, `Reveal` hiç çalışmaz.
+Yazdığın her yeni animasyona `motion-reduce:animate-none` ekle ve öyle dene. JavaScript ile başlattığın harekette önce `prefersReducedMotion()` sor.
+Kendiliğinden oynayan video durur, yerine kapak görseli kalır.
 
 Önce CSS kullan. CSS yetmiyorsa (sürükleme, öğelerin yer değiştirmesi) `motion` kütüphanesini öner; kullanıcı onaylamadan ekleme.

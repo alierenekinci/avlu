@@ -18,6 +18,8 @@ export interface Plan {
 export interface PricingProps {
   plans: Plan[]
   currency?: string
+  /** Plan adlarının başlık basamağı. Sayfa başlığının hemen altındaysa 2 */
+  level?: 2 | 3
   labels?: { period: string; monthly: string; yearly: string; perMonth: string; billedMonthly: string; billedYearly: (total: string) => string; free: string }
 }
 
@@ -32,7 +34,8 @@ const defaults: NonNullable<PricingProps['labels']> = {
 }
 
 /** Planlar. Yıllık seçilince gerçekten ödenecek toplam da yazar. */
-export function Pricing({ plans, currency = 'TRY', labels: t = defaults }: PricingProps) {
+export function Pricing({ plans, currency = 'TRY', level = 3, labels: t = defaults }: PricingProps) {
+  const Heading = level === 2 ? 'h2' : 'h3'
   const locale = useLocale()
   const [period, setPeriod] = useState<'monthly' | 'yearly'>('yearly')
   const money = (n: number) => new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0 }).format(n)
@@ -42,7 +45,7 @@ export function Pricing({ plans, currency = 'TRY', labels: t = defaults }: Prici
       <ul className="mt-8 grid gap-4 lg:grid-cols-3">
         {plans.map((p) => (
           <li key={p.name} data-theme={p.recommended ? 'dark' : undefined} className={cn('flex flex-col rounded-card p-7 md:p-9', p.recommended ? 'bg-surface' : 'bg-sunken')}>
-            <h3 className="text-title-3 font-semibold">{p.name}</h3>
+            <Heading className="text-title-3 font-semibold">{p.name}</Heading>
             <p className="mt-1.5 text-body text-ink-2 lg:min-h-[3.1em]">{p.text}</p>
             <p className="mt-7 flex items-baseline gap-1.5">
               <span className="text-title-2 font-semibold tabular-nums">{money(p[period])}</span>

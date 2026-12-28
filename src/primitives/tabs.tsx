@@ -46,6 +46,7 @@ export function Tabs<K extends string>({ items, value, defaultValue, onValueChan
     >
       <Base.List
         ref={list}
+        data-avlu-part={variant === 'line' ? 'tabs' : undefined}
         aria-label={label}
         activateOnFocus
         className={cn(
@@ -63,7 +64,7 @@ export function Tabs<K extends string>({ items, value, defaultValue, onValueChan
               'z-1 flex h-control-sm shrink-0 cursor-pointer items-center gap-1.5 text-small font-medium whitespace-nowrap text-ink-2 transition-colors hover:text-ink data-active:text-ink',
               'focus-visible:-outline-offset-2',
               variant === 'segmented' && 'rounded-button-inner px-4',
-              variant === 'line' && 'h-control rounded-sm',
+              variant === 'line' && 'h-control justify-center rounded-sm pointer-coarse:min-w-11',
             )}
           >
             {i.label}

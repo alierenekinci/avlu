@@ -26,7 +26,7 @@ export function PageHeader({ title, description, breadcrumbs, actions, secondary
   const t = useLabels()
   const more = (items: MenuEntry[], className?: string) => items.length > 0 && <Menu trigger={<Button variant="outline" size="icon" className={cn('border-line', className)} aria-label={t.moreActions}><Ellipsis aria-hidden /></Button>} items={items} />
   return (
-    <header className={cn('flex flex-wrap items-end justify-between gap-x-6 gap-y-3', className)}>
+    <header data-avlu-part="header" className={cn('flex flex-wrap items-end justify-between gap-x-6 gap-y-3', className)}>
       <div className="min-w-0">
         {breadcrumbs && <div className="mb-1">{breadcrumbs}</div>}
         <h1 className="text-title-3 font-semibold">{title}</h1>

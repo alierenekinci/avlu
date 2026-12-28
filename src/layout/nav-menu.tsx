@@ -24,7 +24,7 @@ export interface NavMenuItem {
   feature?: ReactNode
 }
 
-const topClass = 'flex h-10 cursor-pointer items-center gap-1 rounded-full px-3.5 text-small whitespace-nowrap text-ink-2 transition-colors hover:text-ink data-popup-open:bg-sunken data-popup-open:text-ink'
+const topClass = 'flex h-10 cursor-pointer items-center gap-1 rounded-full px-3.5 text-small whitespace-nowrap text-ink-2 transition-colors hover:text-ink data-popup-open:bg-sunken data-popup-open:text-ink pointer-coarse:h-11'
 
 /**
  * Geniş ekran üst menüsü. Panel üzerine gelince, tıklayınca ve klavyeyle açılır; Esc kapatır, imleç panele giderken kapanmaz.

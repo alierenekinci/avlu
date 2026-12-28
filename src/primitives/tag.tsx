@@ -16,7 +16,7 @@ export function Tag({ children, icon, onRemove, removeLabel, className }: {
 }) {
   const t = useLabels()
   return (
-    <span className={cn('inline-flex h-7 max-w-full items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 text-caption text-ink [&>svg]:size-3.5 [&>svg]:shrink-0 [&>svg]:text-ink-2', onRemove && 'pr-1', className)}>
+    <span className={cn('inline-flex h-7 max-w-full items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 text-caption text-ink [&>svg]:size-3.5 [&>svg]:shrink-0 [&>svg]:text-ink-2', onRemove && 'pr-1 pointer-coarse:h-9', className)}>
       {icon}
       <span className="min-w-0 truncate">{children}</span>
       {onRemove && (
