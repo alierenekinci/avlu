@@ -71,10 +71,12 @@ export function ScoreQuestion({ id, question, low = 'Hiç önermem', high = 'Kes
         <p className="py-1 text-small font-medium">{question}</p>
         <Button variant="plain" size="icon-sm" className="-mt-1 -mr-2 text-ink-2" aria-label={t.close} onClick={() => setClosed(true)}><X aria-hidden /></Button>
       </div>
-      <div role="group" aria-label={question} className="mt-3 grid grid-cols-6 gap-1.5 sm:grid-cols-11">
-        {Array.from({ length: 11 }, (_, n) => (
-          <Button key={n} variant={score === n ? 'solid' : 'soft'} size="sm" className="px-0 tabular-nums" aria-pressed={score === n} onClick={() => setScore(n)}>{n}</Button>
-        ))}
+      <div className="@container mt-3">
+        <div role="group" aria-label={question} className="grid grid-cols-4 gap-1.5 @min-[17rem]:grid-cols-6 @md:grid-cols-11">
+          {Array.from({ length: 11 }, (_, n) => (
+            <Button key={n} variant={score === n ? 'solid' : 'soft'} size="sm" className="px-0 tabular-nums" aria-pressed={score === n} onClick={() => setScore(n)}>{n}</Button>
+          ))}
+        </div>
       </div>
       <p className="mt-2 flex justify-between gap-4 text-caption text-ink-2"><span>0: {low}</span><span className="text-right">10: {high}</span></p>
       {score !== null && (
