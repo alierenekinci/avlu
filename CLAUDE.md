@@ -18,7 +18,7 @@ React 19 ve Tailwind CSS 4 için tasarım kiti. Arayüz metinleri ve belgeler T�
 - `registry/` yalnız `avlu-kit`, `react`, `lucide-react` ve kendi dosyalarını import eder; uzantı yazılmaz.
 - Davranış Base UI'dan gelir. API'yi `node_modules/@base-ui/react/docs/` altından oku.
 - Bileşende sabit metin yok: `src/lib/labels.ts` (tr ve en birlikte).
-- Yeni bölüm: dosya + `registry.json` satırı + bir örnek sayfada kullanım.
+- Yeni bölüm: dosya + `registry.json` satırı + bir örnek sayfada ya da katalogda kullanım.
 - Yeni bileşen: `src/index.ts`, `docs/bilesenler.md` ve `playground/catalog.tsx` birlikte; test üçünü de arar.
 - Koddan aranabilen yeni kural `bin/rules.mjs` içine, bozuk ve doğru örneği `tests/unit/rules.test.mjs` içine.
 - Yeni bağımlılık eklemeden önce sor.

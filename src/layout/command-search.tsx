@@ -55,11 +55,11 @@ export function CommandSearch({ items, placeholder, narrow }: { items: CommandIt
         </Base.Trigger>
       )}
       <Base.Portal>
-        <Base.Backdrop data-avlu="" className="fixed inset-0 z-50 bg-scrim transition-opacity duration-150 data-ending-style:duration-100 data-ending-style:opacity-0 data-starting-style:opacity-0" />
+        <Base.Backdrop data-avlu="" className="fixed inset-0 z-50 bg-scrim transition-opacity duration-base data-ending-style:duration-fast data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <Base.Popup
           data-avlu=""
           aria-label={t.search}
-          className="fixed inset-x-3 top-3 z-50 mx-auto flex max-h-[min(32rem,calc(100dvh-1.5rem))] max-w-xl flex-col overflow-hidden rounded-[1.25rem] bg-surface text-ink shadow-float outline-none transition-[scale,opacity] duration-150 ease-avlu data-ending-style:duration-100 data-ending-style:scale-98 data-ending-style:opacity-0 data-starting-style:scale-98 data-starting-style:opacity-0 sm:top-[14svh]"
+          className="fixed inset-x-3 top-3 z-50 mx-auto flex max-h-[min(32rem,calc(100dvh-1.5rem))] max-w-xl flex-col overflow-hidden rounded-dialog bg-surface text-ink shadow-float outline-none transition-[scale,opacity] duration-base ease-avlu data-ending-style:duration-fast data-ending-style:scale-98 data-ending-style:opacity-0 data-starting-style:scale-98 data-starting-style:opacity-0 sm:top-[14svh]"
         >
           <Autocomplete.Root<CommandItem>
             open

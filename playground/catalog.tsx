@@ -5,6 +5,7 @@ import {
 } from 'avlu-kit'
 import { Armchair, Copy, Inbox, LayoutGrid, Plus, List, Pencil, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
+import { Charts, Files, People, Planner, Preferences, Records, Sections, Security, Waiting, Writing } from './catalog-more'
 
 const colors = ['ground', 'surface', 'sunken', 'line', 'line-strong', 'ink', 'ink-2', 'accent', 'accent-soft', 'ok', 'warn', 'danger']
 const scale = {
@@ -162,7 +163,7 @@ export function Catalog() {
 
         <Block id="renk" title="Renkler">
           <ul className="grid grid-cols-3 gap-4 sm:grid-cols-4 lg:grid-cols-6">
-            {colors.map((c) => <li key={c}><div className="h-16 rounded-xl border border-line" style={{ background: `var(--avlu-${c})` }} /><p className="mt-1.5 text-caption text-ink-2">{c}</p></li>)}
+            {colors.map((c) => <li key={c}><div className="h-16 rounded-field border border-line" style={{ background: `var(--avlu-${c})` }} /><p className="mt-1.5 text-caption text-ink-2">{c}</p></li>)}
           </ul>
         </Block>
         <Block id="yazi" title="Yazı ölçeği">
@@ -225,6 +226,16 @@ export function Catalog() {
           </div>
         </Block>
         <Block id="ekran" title="Uygulama ekranı"><Screen /></Block>
+        <Block id="kayit" title="Kayıtlar"><Records /></Block>
+        <Block id="bekleme" title="İlerleme ve kota"><Waiting /></Block>
+        <Block id="kisi" title="Kişi, etiket, durum"><People /></Block>
+        <Block id="grafik" title="Grafikler"><Charts /></Block>
+        <Block id="dosya" title="Dosya ve yazışma"><Files /></Block>
+        <Block id="takvim" title="Takvim, bildirim, hesap"><Planner /></Block>
+        <Block id="tercih" title="Ayarlar"><Preferences /></Block>
+        <Block id="guvenlik" title="Parola ve onay"><Security /></Block>
+        <Block id="yazisayfasi" title="Yazı ve ipuçları"><Writing /></Block>
+        <Block id="bolum" title="Hazır bölümler"><Sections /></Block>
         <Block id="bulucu" title="Bulma ve karşılaştırma"><Finder /></Block>
         <Block id="durum" title="Durumlar">
           <div className="flex flex-wrap gap-2"><Badge>Taslak</Badge><Badge tone="accent">Kargoda</Badge><Badge tone="ok">Teslim edildi</Badge><Badge tone="warn">Bekliyor</Badge><Badge tone="danger">Gecikti</Badge></div>

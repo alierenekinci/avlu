@@ -1,7 +1,7 @@
 'use client'
 import { Toast as Base } from '@base-ui/react/toast'
 import { CircleAlert, CircleCheck, Info, X } from 'lucide-react'
-import { useCallback, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { useLabels } from '../lib/provider.tsx'
 import { Button } from './button.tsx'
@@ -23,7 +23,7 @@ function ToastList() {
       toast={toast}
       data-avlu=""
       swipeDirection={['down', 'right']}
-      className="rounded-2xl bg-surface text-ink shadow-float outline-1 outline-line transition-[translate,opacity] duration-300 ease-avlu data-ending-style:duration-200 data-ending-style:translate-y-4 data-ending-style:opacity-0 data-starting-style:translate-y-4 data-starting-style:opacity-0"
+      className="rounded-popup bg-surface text-ink shadow-float outline-1 outline-line transition-[translate,opacity] duration-enter ease-avlu data-ending-style:duration-exit data-ending-style:translate-y-4 data-ending-style:opacity-0 data-starting-style:translate-y-4 data-starting-style:opacity-0"
     >
       <Base.Content className="flex items-start gap-3 py-3 pr-2 pl-4">
         <span className="mt-[0.45rem] [&_svg]:size-5">{icon[(toast.type as ToastTone) ?? 'info'] ?? icon.info}</span>
@@ -49,7 +49,7 @@ export function ToastRegion({ children }: { children: ReactNode }) {
       <Base.Portal>
         <Base.Viewport
           aria-label={t.notifications}
-          className={cn('fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-60 flex flex-col gap-2 sm:left-auto sm:w-96')}
+          className={cn('fixed inset-x-4 bottom-[calc(max(1rem,var(--avlu-safe-bottom))+var(--avlu-dock,0px))] transition-[bottom] duration-exit print:hidden z-60 flex flex-col gap-2 sm:left-auto sm:w-96')}
         >
           <ToastList />
         </Base.Viewport>
@@ -61,26 +61,33 @@ export function ToastRegion({ children }: { children: ReactNode }) {
 /**
  *   const toast = useToast()
  *   toast({ title: 'Sipariş kaydedildi', tone: 'ok' })
- * Hata bildirimi kendiliğinden kapanmaz.
+ * Hata bildirimi kendiliğinden kapanmaz. Aynı bildirim ekrandayken yeniden çıkmaz, süresi baştan başlar.
  */
 export function useToast() {
-  const { add } = Base.useToastManager()
+  const { add, update, toasts } = Base.useToastManager()
+  const shown = useRef(toasts)
+  useEffect(() => { shown.current = toasts })
   return useCallback(
     ({ title, description, tone = 'info', action }: {
       title: ReactNode
       description?: ReactNode
       tone?: ToastTone
       action?: { label: ReactNode; onClick: () => void }
-    }) =>
-      add({
+    }) => {
+      const options = {
         title,
         description,
         type: tone,
-        priority: tone === 'danger' ? 'high' : 'low',
+        priority: tone === 'danger' ? ('high' as const) : ('low' as const),
         timeout: tone === 'danger' ? 0 : undefined,
         actionProps: action ? { children: action.label, onClick: action.onClick } : undefined,
-      }),
-    [add],
+      }
+      const same = typeof title === 'string' && shown.current.find((x) => x.title === title && x.type === tone && x.description === description && x.transitionStatus !== 'ending')
+      if (!same) return add(options)
+      update(same.id, options)
+      return same.id
+    },
+    [add, update],
   )
 }
 

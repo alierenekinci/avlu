@@ -41,7 +41,7 @@ export function Pricing({ plans, currency = 'TRY', labels: t = defaults }: Prici
       <Tabs<'monthly' | 'yearly'> label={t.period} value={period} onValueChange={setPeriod} items={[{ value: 'monthly', label: t.monthly }, { value: 'yearly', label: t.yearly }]} />
       <ul className="mt-8 grid gap-4 lg:grid-cols-3">
         {plans.map((p) => (
-          <li key={p.name} data-theme={p.recommended ? 'dark' : undefined} className={cn('flex flex-col rounded-[1.75rem] p-7 md:p-9', p.recommended ? 'bg-surface' : 'bg-sunken')}>
+          <li key={p.name} data-theme={p.recommended ? 'dark' : undefined} className={cn('flex flex-col rounded-card p-7 md:p-9', p.recommended ? 'bg-surface' : 'bg-sunken')}>
             <h3 className="text-title-3 font-semibold">{p.name}</h3>
             <p className="mt-1.5 text-body text-ink-2 lg:min-h-[3.1em]">{p.text}</p>
             <p className="mt-7 flex items-baseline gap-1.5">

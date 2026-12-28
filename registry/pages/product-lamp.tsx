@@ -105,7 +105,7 @@ export function Room({ level, color, dusk = 0, table = 'h-[16%]', children, clas
   children: React.ReactNode
   className?: string
 }) {
-  const fade = 'absolute inset-0 transition-opacity duration-700'
+  const fade = 'absolute inset-0 transition-opacity duration-stage'
   return (
     <div className={cn('absolute inset-0 overflow-hidden', className)}>
       <div className={fade} style={{ opacity: dusk, background: 'linear-gradient(#5b6f7d, #c79a78 84%, #6b4a38 84.2%, #4a3328)' }} />

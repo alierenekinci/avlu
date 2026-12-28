@@ -1,16 +1,19 @@
 'use client'
 import {
-  AppShell, Badge, Button, CommandSearch, CopyButton, DataTable, Dialog, DialogClose, EmptyState, Field, Input, PageHeader, Panel, RowActions, Select, SidePanel, StatRow,
+  Badge, BarChart, Button, CopyButton, DataTable, Dialog, DialogClose, EmptyState, Field, Input, PageHeader, Panel, RowActions, Select, SidePanel, StatRow,
   Switch, Tabs, Term, useToast, useUndo, type Column,
 } from 'avlu-kit'
-import { Boxes, ClipboardList, LayoutDashboard, Plus, Settings, Trash2, Truck, Users } from 'lucide-react'
+import { ClipboardList, Download, Plus, Trash2, Truck } from 'lucide-react'
 import { useMemo, useState, type FormEvent } from 'react'
+import { SetupChecklist } from '../sections/setup-checklist'
+import { AppFrame } from './app-frame'
 import { day, money, orders as initial, STATUS, weekly, type Order, type OrderStatus } from './orders-data'
-import { RevenueChart } from './revenue-chart'
 
 /** Örnek uygulama ekranı: küçük bir atölyenin sipariş paneli. Veriler kurgusaldır. */
 
 type Filter = 'hepsi' | OrderStatus
+
+const weekName = (i: number, short = false) => { const ago = weekly.length - 1 - i; return ago === 0 ? 'Bu hafta' : short ? `−${ago}` : `${ago} hafta önce` }
 
 function NewOrder({ onCreate }: { onCreate: (customer: string, item: string) => void }) {
   const [open, setOpen] = useState(false)
@@ -96,26 +99,10 @@ export function DashboardPage() {
   ]
 
   return (
-    <AppShell
-      brand="Defter"
-      brandMark={<span className="grid size-8 place-items-center rounded-field bg-accent text-small font-semibold text-accent-ink" aria-hidden>D</span>}
-      navLabel="Ana menü"
-      nav={[
-        { items: [
-          { label: 'Genel bakış', icon: <LayoutDashboard aria-hidden />, current: true, href: '#' },
-          { label: 'Siparişler', icon: <ClipboardList aria-hidden />, href: '#siparisler', badge: count('hazirlaniyor') },
-          { label: 'Stok', icon: <Boxes aria-hidden />, href: '#' },
-          { label: 'Müşteriler', icon: <Users aria-hidden />, href: '#' },
-        ] },
-        { label: 'Hesap', items: [{ label: 'Ayarlar', icon: <Settings aria-hidden />, href: '#' }] },
-      ]}
-      search={(narrow) => (
-        <CommandSearch
-          narrow={narrow}
-          placeholder="Sipariş, müşteri ya da şehir ara"
-          items={orders.map((o) => ({ id: o.id, label: `${o.id} ${o.customer}`, hint: o.item, keywords: o.city, icon: <ClipboardList aria-hidden />, onSelect: () => show(o) }))}
-        />
-      )}
+    <AppFrame
+      page="genel"
+      orders={count('hazirlaniyor')}
+      commands={orders.map((o) => ({ id: o.id, label: `${o.id} ${o.customer}`, hint: o.item, keywords: o.city, icon: <ClipboardList aria-hidden />, onSelect: () => show(o) }))}
       panel={
         <SidePanel open={panelOpen && selected !== null} onOpenChange={setPanelOpen} title={selected?.id} resizeKey="siparis">
           {selected && (
@@ -143,6 +130,7 @@ export function DashboardPage() {
         <PageHeader
           title="Genel bakış"
           description="26 Aralık 2026, Cumartesi"
+          secondary={[{ label: 'Dışa aktar', icon: <Download aria-hidden />, onSelect: () => toast({ title: 'siparisler.xlsx indirildi', tone: 'ok' }) }]}
           actions={<NewOrder onCreate={(customer, item) => {
             const id = `S-${1065 + orders.length - initial.length}`
             setOrders((all) => [{ id, customer, city: '–', item, quantity: 1, total: 0, status: 'hazirlaniyor', due: '2027-01-08' }, ...all])
@@ -150,16 +138,25 @@ export function DashboardPage() {
             toast({ title: `${id} eklendi`, tone: 'ok' })
           }} />}
         />
+        <SetupChecklist
+          id="ilk-hafta"
+          title="Kurulumu tamamla"
+          tasks={[
+            { id: 'siparis', title: 'Siparişlerini yükle', done: true },
+            { id: 'malzeme', title: 'Malzemelerini gir', text: 'Bitmeden haber verebilmemiz için.', done: false, href: '/ayarlar' },
+            { id: 'ekip', title: 'Ekibini çağır', text: 'Tezgâhtakiler telefondan günceller.', done: false, href: '/ayarlar' },
+          ]}
+        />
         <StatRow
           items={[
             { label: 'Bu haftaki ciro', value: '148 bin TL', change: 'Geçen haftadan %15 fazla', tone: 'ok' },
             { label: 'Hazırlanan sipariş', value: count('hazirlaniyor') },
             { label: 'Kargodaki sipariş', value: count('kargoda') },
-            { label: <Term definition="Teslim tarihi geçtiği halde kargoya verilmemiş siparişler.">Geciken sipariş</Term>, value: count('gecikti'), change: 'Önce bunlara bak', tone: 'danger' },
+            { label: <Term definition="Teslim tarihi geçtiği halde kargoya verilmemiş siparişler.">Geciken sipariş</Term>, value: count('gecikti'), change: 'Önce bunlara bak', tone: 'danger', pressed: filter === 'gecikti', onSelect: () => setFilter(filter === 'gecikti' ? 'hepsi' : 'gecikti') },
           ]}
         />
         <Panel title="Haftalık ciro" note="Teslim edilen siparişlerin KDV hariç toplamı, son 12 hafta.">
-          <RevenueChart data={weekly} />
+          <BarChart label="Haftalık ciro" data={weekly.map((value, i) => ({ label: weekName(i, true), name: weekName(i), value }))} format={(n) => `${n} bin ₺`} axisFormat={String} />
         </Panel>
         <div id="siparisler">
           <Panel
@@ -192,7 +189,7 @@ export function DashboardPage() {
           </Panel>
         </div>
       </div>
-    </AppShell>
+    </AppFrame>
   )
 }
 

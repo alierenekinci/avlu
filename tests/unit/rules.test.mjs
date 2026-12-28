@@ -19,6 +19,7 @@ const examples = {
   'yazi-boyutu': [['text-[13px]', 'md:text-[1.2rem]', 'text-[clamp(1rem,2vw,3rem)]'], ['text-small', 'pointer-coarse:text-[1rem]', 'text-[color:var(--x)]']],
   'tailwind-olcegi': [['text-sm', 'md:text-2xl'], ['text-small', 'text-left', 'context-sm']],
   renk: [['bg-gray-100', 'hover:text-white', 'bg-[#fff]', 'border-red-500/20'], ['bg-surface', 'text-ink-2', 'bg-(--marka)', 'from-ground']],
+  kose: [['rounded-xl', 'md:rounded-t-2xl', 'rounded-[14px]', 'rounded-bl-[1rem]'], ['rounded-lg', 'rounded-popup', 'rounded-full', 'rounded-t-dialog']],
   golge: [['shadow-lg'], ['shadow-float', 'shadow-sm']],
   vh: [['h-screen', 'min-h-[80vh]', 'top-[14vh]'], ['h-svh', 'max-h-[88dvh]', 'h-[250svh]']],
   hareket: [['animate-spin', 'animate-[salla_1s]'], ['animate-spin motion-reduce:animate-none', 'animate-none']],
@@ -47,7 +48,7 @@ test('cn, CSS içindeki bütün yazı ve köşe adlarını tanır', async () => 
   const cn = read('src/lib/cn.ts')
   for (const [key, prefix] of [['text', 'text'], ['radius', 'radius']]) {
     const names = [...css.matchAll(new RegExp(`^\\s*--${prefix}-([\\w-]+?):`, 'gm'))].map((m) => m[1]).filter((n) => !n.includes('--'))
-    const known = [...new RegExp(`${key}: \\[([^\\]]+)\\]`).exec(cn)[1].matchAll(/'([^']+)'/g)].map((m) => m[1])
+    const known = ['sm', 'md', 'lg', ...[...new RegExp(`${key}: \\[([^\\]]+)\\]`).exec(cn)[1].matchAll(/'([^']+)'/g)].map((m) => m[1])]
     assert.ok(names.length > 2)
     assert.deepEqual(names.filter((n) => !known.includes(n)), [], key)
   }

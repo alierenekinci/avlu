@@ -45,6 +45,39 @@ export function createFormat(locale = 'tr-TR', currency = 'TRY') {
       const first = parts.findIndex((p) => p.type === 'currency') < parts.findIndex((p) => p.type === 'integer')
       return `${n < 0 ? '−' : ''}${first ? `${symbol}${amount}` : `${amount} ${symbol}`}`
     },
+    /** 1536000 → "1,5 MB". 1 KB'ın altı 1 KB yazılır. */
+    bytes: (n: number | null | undefined) => {
+      if (!given(n)) return none
+      const units = ['kilobyte', 'megabyte', 'gigabyte'] as const
+      const step = Math.min(units.length - 1, Math.max(0, Math.floor(Math.log(Math.max(n, 1)) / Math.log(1024)) - 1))
+      const size = n / 1024 ** (step + 1)
+      return number(n > 0 ? Math.max(size, 1) : 0, { style: 'unit', unit: units[step], maximumFractionDigits: size < 10 && step > 0 ? 1 : 0 })
+    },
+    /** 80000 ms → "1 dk. 20 sn." */
+    duration: (ms: number | null | undefined) => {
+      if (!given(ms)) return none
+      const total = Math.max(0, Math.round(ms / 1000))
+      const parts = [['hour', Math.floor(total / 3600)], ['minute', Math.floor((total % 3600) / 60)], ['second', total % 60]] as const
+      const shown = parts.filter(([, n]) => n > 0).slice(0, 2)
+      return (shown.length ? shown : [parts[2]]).map(([unit, n]) => number(n, { style: 'unit', unit, unitDisplay: 'short' })).join(' ')
+    },
+    /** "TR330006100519" → "TR3•••••••••19": numara tanınır ama okunmaz. */
+    mask: (text: string | null | undefined, { start = 3, end = 2 }: { start?: number; end?: number } = {}) =>
+      !text ? none : text.length <= start + end ? '•'.repeat(text.length) : text.slice(0, start) + '•'.repeat(text.length - start - end) + text.slice(text.length - end),
+    /** Listeyi zamana göre bölen başlık: "Bugün", "Dün", "Bu hafta", "Geçen hafta", "Bu ay", "Kasım", "Kasım 2025". */
+    period: (input: DateInput, { now = new Date() }: { now?: Date } = {}) => {
+      const d = toDate(input)
+      if (!d) return none
+      const relative = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
+      const days = dayNumber(d) - dayNumber(now)
+      const week = (x: Date) => Math.floor((dayNumber(x) + 3) / 7) // 1 Ocak 1970 perşembeydi; hafta pazartesi başlar
+      const months = (d.getFullYear() - now.getFullYear()) * 12 + d.getMonth() - now.getMonth()
+      const text = Math.abs(days) <= 1 ? relative.format(days, 'day')
+        : Math.abs(week(d) - week(now)) <= 1 ? relative.format(week(d) - week(now), 'week')
+          : months === 0 ? relative.format(0, 'month')
+            : new Intl.DateTimeFormat(locale, { month: 'long', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' }).format(d)
+      return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1)
+    },
     /** "30 Kasım"; başka yıldaysa "30 Kasım 2025". */
     date,
     /** Bir hafta içinde "bugün", "dün", "3 gün önce"; daha uzağı tarih. */

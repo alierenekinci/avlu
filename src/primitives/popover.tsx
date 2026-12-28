@@ -37,15 +37,15 @@ export function Popover({ trigger, title, children, side = 'bottom', align = 'ce
  * Simge düğmesinin adı gibi kısa ek bilgi. Dokunmatikte görünmez: önemli bilgiyi buraya koyma,
  * tetikleyiciye ayrıca `aria-label` ver. Açıklama gerekiyorsa `Term` kullan.
  */
-export function Tooltip({ content, children, side = 'top' }: { content: ReactNode; children: ReactElement; side?: Side }) {
+export function Tooltip({ content, children, side = 'top', delay = 350 }: { content: ReactNode; children: ReactElement; side?: Side; delay?: number }) {
   return (
     <BaseTooltip.Root>
-      <BaseTooltip.Trigger render={children} delay={350} />
+      <BaseTooltip.Trigger render={children} delay={delay} />
       <BaseTooltip.Portal>
         <BaseTooltip.Positioner side={side} sideOffset={8} collisionPadding={8} className="z-50">
           <BaseTooltip.Popup
             data-avlu=""
-            className="max-w-64 origin-(--transform-origin) rounded-lg bg-ink px-2.5 py-1.5 text-caption text-ground transition-opacity duration-100 data-ending-style:opacity-0 data-starting-style:opacity-0"
+            className="max-w-64 origin-(--transform-origin) rounded-lg bg-ink px-2.5 py-1.5 text-caption text-ground transition-opacity duration-fast data-ending-style:opacity-0 data-starting-style:opacity-0"
           >
             {content}
           </BaseTooltip.Popup>

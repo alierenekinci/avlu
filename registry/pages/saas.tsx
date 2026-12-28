@@ -1,13 +1,17 @@
 'use client'
-import { Badge, Button, Reveal, Section, SectionHeading, StatRow, TextLink } from 'avlu-kit'
+import { Badge, BarChart, Button, Meter, Reveal, Section, SectionHeading, StatRow, TextLink } from 'avlu-kit'
+import { Boxes, ClipboardList, FileUp, MessagesSquare } from 'lucide-react'
+import { AnnouncementBar } from '../sections/announcement-bar'
 import { BentoGrid } from '../sections/bento-grid'
+import { BrowserFrame } from '../sections/browser-frame'
+import { ConsentBanner } from '../sections/consent-banner'
+import { Cta } from '../sections/cta'
 import { Faq } from '../sections/faq'
 import { FeatureRow } from '../sections/feature-row'
 import { Footer } from '../sections/footer'
 import { Hero } from '../sections/hero'
 import { Navbar } from '../sections/navbar'
 import { day, money, orders, STATUS, weekly, type Order } from './orders-data'
-import { RevenueChart } from './revenue-chart'
 
 /** Örnek yazılım ana sayfası. Defter kurgusal bir üründür. */
 
@@ -30,27 +34,47 @@ function OrderList({ rows }: { rows: Order[] }) {
 /** Gecikenler önce, sonra hazırlananlar. */
 const late = [...orders.filter((o) => o.status === 'gecikti').slice(0, 2), ...orders.filter((o) => o.status === 'hazirlaniyor').slice(0, 1)]
 
+const Revenue = ({ weeks }: { weeks: number }) => (
+  <BarChart label="Haftalık ciro" table={false} data={weekly.slice(-weeks).map((value, i) => ({ label: i === weeks - 1 ? 'Bu hafta' : `−${weeks - 1 - i}`, name: i === weeks - 1 ? 'Bu hafta' : `${weeks - 1 - i} hafta önce`, value }))} format={(n) => `${n} bin ₺`} axisFormat={String} />
+)
+
 /** Ürünün gerçek parçalarıyla kurulmuş küçük ekran: görsel eskimez, her genişliğe uyar. */
 function Preview() {
   return (
-    <div data-density="compact" className="overflow-hidden rounded-t-[1.75rem] bg-sunken px-3 pt-3 md:px-6 md:pt-6">
-      <div className="space-y-3 rounded-t-2xl border border-b-0 border-line bg-ground p-4 md:p-6">
-        <StatRow items={[{ label: 'Bu haftaki ciro', value: '148 bin TL', change: 'Geçen haftadan %15 fazla', tone: 'ok' }, { label: 'Hazırlanan', value: 19 }, { label: 'Kargoda', value: 18 }, { label: 'Geciken', value: 9, tone: 'danger', change: 'Önce bunlara bak' }]} />
-        <div className="grid gap-3 lg:grid-cols-[1.4fr_1fr]">
-          <div className="rounded-panel border border-line bg-surface p-panel"><RevenueChart data={weekly.slice(-8)} /></div>
-          <div className="rounded-panel border border-line bg-surface px-panel py-1"><OrderList rows={orders.slice(0, 4)} /></div>
+    <div data-density="compact" className="overflow-hidden rounded-t-card bg-sunken px-3 pt-3 *:rounded-b-none *:border-b-0 md:px-6 md:pt-6">
+      <BrowserFrame address="defter.example.com">
+        <div className="space-y-3 p-4 md:p-6">
+          <StatRow items={[{ label: 'Bu haftaki ciro', value: '148 bin TL', change: 'Geçen haftadan %15 fazla', tone: 'ok' }, { label: 'Hazırlanan', value: 19 }, { label: 'Kargoda', value: 18 }, { label: 'Geciken', value: 9, tone: 'danger', change: 'Önce bunlara bak' }]} />
+          <div className="grid gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+            <div className="min-w-0 rounded-panel border border-line bg-surface p-panel"><Revenue weeks={8} /></div>
+            <div className="min-w-0 rounded-panel border border-line bg-surface px-panel py-1"><OrderList rows={orders.slice(0, 4)} /></div>
+          </div>
         </div>
-      </div>
+      </BrowserFrame>
     </div>
   )
 }
 
-const nav = [{ label: 'Özellikler', href: '#ozellikler' }, { label: 'Nasıl çalışır', href: '#nasil' }, { label: 'Sorular', href: '#sorular' }]
-
 export function SaasPage() {
   return (
     <>
-      <Navbar brand="Defter" links={nav} action={{ label: 'Ücretsiz dene', href: '#dene' }} />
+      <AnnouncementBar id="mesajlar-2026" link={{ label: 'Nasıl çalıştığını gör', href: '#mesaj' }}>Yeni: müşteriye kargo mesajı kendiliğinden gidiyor.</AnnouncementBar>
+      <Navbar
+        brand="Defter"
+        links={[
+          { label: 'Özellikler', groups: [{ links: [
+            { label: 'Sipariş takibi', text: 'Hangi iş gecikiyor, hangisi hazır', icon: <ClipboardList aria-hidden />, href: '#ozellikler' },
+            { label: 'Malzeme uyarısı', text: 'Bitmeden haber verir', icon: <Boxes aria-hidden />, href: '#ozellikler' },
+            { label: 'Kargo mesajı', text: 'Müşteri aramadan öğrenir', icon: <MessagesSquare aria-hidden />, href: '#mesaj' },
+            { label: "Excel'den geçiş", text: 'Eski kayıtların bir öğleden sonrada', icon: <FileUp aria-hidden />, href: '#nasil' },
+          ] }] },
+          { label: 'Fiyat', href: '/fiyat' },
+          { label: 'Yazılar', href: '/yazilar' },
+          { label: 'İletişim', href: '/iletisim' },
+        ]}
+        secondary={{ label: 'Giriş yap', href: '/giris' }}
+        action={{ label: 'Ücretsiz dene', href: '#dene' }}
+      />
       <main>
         <Hero
           title="Siparişler defterde değil, gözünün önünde"
@@ -68,20 +92,17 @@ export function SaasPage() {
           <SectionHeading title="Atölyenin günü nasıl geçiyorsa öyle" lead="Muhasebe programı değil. Tezgâhtan telefonla bakılan, iki dokunuşla güncellenen bir liste." />
           <BentoGrid
             items={[
-              { span: 3, title: 'Geciken iş en üstte', text: 'Teslim tarihi geçen sipariş kendiliğinden yukarı çıkar.', visual: <div className="mx-7 mb-7 rounded-2xl bg-surface px-5 py-1 md:mx-8 md:mb-8"><OrderList rows={late} /></div> },
+              { span: 3, title: 'Geciken iş en üstte', text: 'Teslim tarihi geçen sipariş kendiliğinden yukarı çıkar.', visual: <div className="mx-7 mb-7 rounded-popup bg-surface px-5 py-1 md:mx-8 md:mb-8"><OrderList rows={late} /></div> },
               { span: 3, tone: 'ink', title: 'Malzeme bitmeden haber verir', text: 'Eldeki siparişlere göre ne kadar malzeme gerektiğini hesaplar.', visual: (
-                <ul className="space-y-5 px-7 pb-8 text-small md:px-8">
-                  {([['Meşe, 30 mm', 78], ['Ceviz, 20 mm', 41], ['Mat vernik', 12]] as const).map(([name, left]) => (
-                    <li key={name}>
-                      <div className="flex justify-between"><span>{name}</span><span className={left < 20 ? 'text-warn' : 'text-ink-2'}>%{left} kaldı</span></div>
-                      <div className="mt-2 h-2 rounded-full bg-line" aria-hidden><div className={`h-full rounded-full ${left < 20 ? 'bg-warn' : 'bg-accent'}`} style={{ width: `${left}%` }} /></div>
-                    </li>
-                  ))}
-                </ul>
+                <div className="space-y-5 px-7 pb-8 md:px-8">
+                  <Meter label="Meşe, 30 mm" value={22} max={100} detail="%78 kaldı" />
+                  <Meter label="Ceviz, 20 mm" value={59} max={100} detail="%41 kaldı" />
+                  <Meter label="Mat vernik" value={88} max={100} detail="%12 kaldı" note="Eldeki siparişlere 3 gün yeter." />
+                </div>
               ) },
               { span: 6, tone: 'accent', title: 'Müşteri aramadan öğrenir', text: 'Sipariş kargoya verildiğinde müşteriye kısa mesaj gider. Telefonla “bizim iş ne oldu?” sorusu azalır.', visual: (
-                <div className="flex justify-end px-7 pb-8 md:px-8">
-                  <p className="max-w-sm rounded-3xl rounded-br-md bg-surface px-5 py-3.5 text-body text-ink">Merhaba, 2 adet meşe sehpanız bugün kargoya verildi. Çarşamba elinizde olur.</p>
+                <div id="mesaj" className="flex justify-end px-7 pb-8 md:px-8">
+                  <p className="max-w-sm rounded-dialog rounded-br-md bg-surface px-5 py-3.5 text-body text-ink">Merhaba, 2 adet meşe sehpanız bugün kargoya verildi. Çarşamba elinizde olur.</p>
                 </div>
               ) },
             ]}
@@ -106,21 +127,17 @@ export function SaasPage() {
               flip
               title="Ay sonunda sürpriz yok"
               text="Teslim edilen işlerin tutarı her gün toplanır. Hangi ürünün kazandırdığını ay bitmeden görürsün."
-              visual={<div className="rounded-panel border border-line bg-surface p-panel"><RevenueChart data={weekly} /></div>}
+              visual={<div className="rounded-panel border border-line bg-surface p-panel"><Revenue weeks={12} /></div>}
             />
           </Reveal>
         </Section>
 
-        <Section id="dene" theme="dark">
-          <div className="max-w-[44rem]">
-            <h2 className="text-title-1 font-semibold">Yarın sabah defterin açık olsun</h2>
-            <p className="mt-5 text-lead text-ink-2">30 gün ücretsiz. Kart istemez, süre bitince siparişlerini Excel olarak indirebilirsin.</p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2">
-              <Button>Hesap aç</Button>
-              <TextLink variant="standalone" href="#sorular">Önce sorularım var</TextLink>
-            </div>
-          </div>
-        </Section>
+        <Cta
+          id="dene"
+          title="Yarın sabah defterin açık olsun"
+          text="30 gün ücretsiz. Kart istemez, süre bitince siparişlerini Excel olarak indirebilirsin."
+          actions={<><Button render={<a href="/kurulum" />}>30 gün ücretsiz dene</Button><TextLink variant="standalone" href="#sorular">Önce sorularım var</TextLink></>}
+        />
 
         <Section id="sorular">
           <Faq
@@ -135,8 +152,12 @@ export function SaasPage() {
       </main>
       <Footer
         brand="Defter"
-        groups={[{ title: 'Ürün', links: nav.slice(0, 2) }, { title: 'Destek', links: [{ label: 'Sorular', href: '#sorular' }] }]}
+        groups={[{ title: 'Ürün', links: [{ label: 'Özellikler', href: '#ozellikler' }, { label: 'Fiyat', href: '/fiyat' }] }, { title: 'Destek', links: [{ label: 'Sorular', href: '#sorular' }, { label: 'İletişim', href: '/iletisim' }] }]}
         legal="Defter, avlu için hazırlanmış kurgusal bir örnektir."
+      />
+      <ConsentBanner
+        text="Sitenin çalışması için gereken çerezler hep açık. Hangi sayfaların işe yaradığını görmek için ölçüm çerezi kullanabilir miyiz?"
+        categories={[{ id: 'olcum', label: 'Ölçüm', text: 'Hangi sayfaların okunduğunu sayar. Kim olduğun kaydedilmez.' }]}
       />
     </>
   )

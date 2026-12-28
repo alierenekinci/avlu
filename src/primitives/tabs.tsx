@@ -72,7 +72,7 @@ export function Tabs<K extends string>({ items, value, defaultValue, onValueChan
         ))}
         <Base.Indicator
           className={cn(
-            'absolute left-0 w-(--active-tab-width) translate-x-(--active-tab-left) transition-[translate,width] duration-250 ease-avlu motion-reduce:transition-none',
+            'absolute left-0 w-(--active-tab-width) translate-x-(--active-tab-left) transition-[translate,width] duration-move ease-avlu',
             variant === 'segmented' && 'top-1 bottom-1 rounded-button-inner bg-surface shadow-sm outline-1 outline-line',
             variant === 'line' && 'bottom-0 h-0.5 bg-ink',
           )}

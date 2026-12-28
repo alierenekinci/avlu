@@ -1,0 +1,13 @@
+/*
+ * İsteğe bağlı sıkı mod. Tailwind'in kendi renk, yazı, köşe ve gölge ölçeğini kapatır: bg-gray-100 ya da text-sm
+ * yazılırsa hiç derlenmez. Yeni projede aç; eski projede önce `npx avlu-kit check` temiz olmalı.
+ *   @import 'tailwindcss';
+ *   @import 'avlu-kit/strict.css';
+ *   @import 'avlu-kit/styles.css';
+ */
+@theme {
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+}

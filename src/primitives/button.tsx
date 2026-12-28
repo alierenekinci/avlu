@@ -8,7 +8,7 @@ import { cn } from '../lib/cn.ts'
 export const buttonVariants = cva(
   [
     'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-button font-medium whitespace-nowrap select-none',
-    'transition-[background-color,border-color,color,scale] duration-150 active:scale-[0.98]',
+    'transition-[background-color,border-color,color,scale] duration-base active:scale-[0.98]',
     'disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45',
     '[&_svg]:size-[1.15em] [&_svg]:shrink-0',
   ],

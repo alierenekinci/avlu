@@ -1,28 +1,25 @@
 'use client'
 import { X } from 'lucide-react'
-import { useEffect, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { useLabels } from '../lib/provider.tsx'
+import { useStored } from '../lib/stored.ts'
 import { useMedia } from '../lib/use-media.ts'
 import { Button } from '../primitives/button.tsx'
 import { Tooltip } from '../primitives/popover.tsx'
 import { Sheet } from './sheet.tsx'
+import { useShellPanel } from './shell-context.ts'
 
 const MIN = 320
 const DEFAULT = 352
-/** Panel büyüyünce asıl içeriğe ve menüye kalan en az yer */
-const REST = 768
-const maxWidth = () => Math.max(MIN, Math.min(720, window.innerWidth - REST))
+/** Asıl içeriğe en az 520 px, ayrıca menüye yer kalır: 1536 px altında panel açıkken menü 68 px şerittir. */
+const rest = () => 520 + (window.innerWidth < 1536 ? 68 : 248)
+const maxWidth = () => Math.max(MIN, Math.min(720, window.innerWidth - rest()))
 const clamp = (n: number) => Math.round(Math.min(maxWidth(), Math.max(MIN, n)))
 
 function useWidth(name: string | undefined) {
-  const key = name && `avlu:panel:${name}`
-  const [width, setWidth] = useState(DEFAULT)
-  useEffect(() => {
-    if (!key) return
-    try { setWidth(clamp(Number(localStorage.getItem(key)) || DEFAULT)) } catch { /* depolama kapalı olabilir */ }
-  }, [key])
-  const save = (n: number) => { try { if (key) localStorage.setItem(key, String(n)) } catch { /* depolama kapalı olabilir */ } }
-  return { width, setWidth, save }
+  const [saved, save] = useStored(`avlu:panel:${name ?? ''}`, DEFAULT)
+  const [dragged, setWidth] = useState<number | null>(null)
+  return { width: dragged ?? (name ? saved : DEFAULT), setWidth, save }
 }
 
 /** Sürüklenir; klavyede oklar, Home ve End; çift tıklama ya da Enter ilk genişliğe döner. Bırakınca kaydedilir. */
@@ -67,8 +64,8 @@ function ResizeHandle({ width, setWidth, save }: ReturnType<typeof useWidth>) {
 }
 
 /**
- * Seçilen kaydın ayrıntısı. Geniş ekranda (1280 px+) içeriğin yanında durur ve sayfa kullanılmaya devam eder;
- * daha dar ekranda sağdan açılan panel olur. AppShell'in `panel` alanına verilir.
+ * Seçilen kaydın ayrıntısı. AppShell'in `panel` alanına verilir: 1024 px'ten itibaren içeriğin yanında durur ve sayfa
+ * kullanılmaya devam eder, menü şeride iner. Daha dar ekranda sağdan açılan panel olur.
  */
 export function SidePanel({ open, onOpenChange, title, resizeKey, children }: {
   open: boolean
@@ -79,9 +76,11 @@ export function SidePanel({ open, onOpenChange, title, resizeKey, children }: {
   children: ReactNode
 }) {
   const t = useLabels()
+  const large = useMedia('(min-width: 64rem)')
   const wide = useMedia('(min-width: 80rem)')
   const size = useWidth(resizeKey)
-  if (!wide) {
+  const inShell = useShellPanel(open && large)
+  if (!(inShell ? large : wide)) {
     return (
       <Sheet open={open} onOpenChange={onOpenChange} side="right" title={title}>
         <div className="px-2">{children}</div>
@@ -90,7 +89,7 @@ export function SidePanel({ open, onOpenChange, title, resizeKey, children }: {
   }
   if (!open) return null
   return (
-    <aside className="sticky top-0 flex h-dvh shrink-0 flex-col border-l border-line bg-surface" style={{ width: size.width, maxWidth: `calc(100vw - ${REST}px)` }}>
+    <aside className="sticky top-0 flex h-dvh shrink-0 flex-col border-l border-line bg-surface print:hidden" style={{ width: `max(${MIN}px, min(${size.width}px, 100vw - 36.75rem))` }}>
       {resizeKey && <ResizeHandle {...size} />}
       <div className="flex min-h-14 items-center justify-between gap-3 py-2 pr-2 pl-5">
         <h2 className="min-w-0 truncate text-body font-semibold">{title}</h2>

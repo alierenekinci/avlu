@@ -80,7 +80,7 @@ function Finishes() {
 function Battery() {
   return (
     <div className="px-7 pb-8 md:px-8">
-      <div className="flex h-16 items-stretch gap-1 rounded-2xl border border-line-strong p-1.5">
+      <div className="flex h-16 items-stretch gap-1 rounded-popup border border-line-strong p-1.5">
         {/* avlu-izin: lamba ışığının rengi */}
         {Array.from({ length: 12 }, (_, i) => <span key={i} className="flex-1 rounded-[0.4rem] bg-[#ffc987]" style={{ opacity: 1 - i * 0.065 }} />)}
       </div>
@@ -179,7 +179,7 @@ export function ProductPage() {
         </Section>
 
         <Section id="satin-al" tone="sunken" className="pt-0" innerClassName="pt-section">
-          <Card tone="surface" className="grid items-center gap-8 rounded-[1.75rem] p-8 md:grid-cols-[1fr_auto] md:p-12">
+          <Card tone="surface" className="grid items-center gap-8 rounded-card p-8 md:grid-cols-[1fr_auto] md:p-12">
             <div>
               <h2 className="text-title-2 font-semibold">Kandil, 3.450 TL</h2>
               <p className="mt-3 max-w-[32em] text-lead text-ink-2">Üç iş gününde kargoda. Beğenmezsen 30 gün içinde ücretsiz geri gönder.</p>
