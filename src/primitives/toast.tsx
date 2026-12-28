@@ -23,7 +23,7 @@ function ToastList() {
       toast={toast}
       data-avlu=""
       swipeDirection={['down', 'right']}
-      className="rounded-2xl bg-surface text-ink shadow-float outline-1 outline-line transition-[translate,opacity] duration-300 ease-avlu data-ending-style:translate-y-4 data-ending-style:opacity-0 data-starting-style:translate-y-4 data-starting-style:opacity-0"
+      className="rounded-2xl bg-surface text-ink shadow-float outline-1 outline-line transition-[translate,opacity] duration-300 ease-avlu data-ending-style:duration-200 data-ending-style:translate-y-4 data-ending-style:opacity-0 data-starting-style:translate-y-4 data-starting-style:opacity-0"
     >
       <Base.Content className="flex items-start gap-3 py-3 pr-2 pl-4">
         <span className="mt-[0.45rem] [&_svg]:size-5">{icon[(toast.type as ToastTone) ?? 'info'] ?? icon.info}</span>
@@ -81,5 +81,43 @@ export function useToast() {
         actionProps: action ? { children: action.label, onClick: action.onClick } : undefined,
       }),
     [add],
+  )
+}
+
+/**
+ * Geri alınabilir işlem: sonucu hemen göster, asıl işi bildirim kapanınca yap.
+ *   hide(order)
+ *   undoable({ title: 'S-1064 silindi', undo: () => show(order), commit: () => api.remove(order.id) })
+ * Bildirim üzerindeyken süre durur. Sayfa kapanırsa `commit` hemen çalışır; istek `keepalive` ile gönderilmeli.
+ */
+export function useUndo() {
+  const { add, close } = Base.useToastManager()
+  const t = useLabels()
+  return useCallback(
+    ({ title, description, undo, commit }: {
+      title: ReactNode
+      description?: ReactNode
+      undo: () => void
+      commit?: () => void
+    }) => {
+      let settled = false
+      const settle = (undone: boolean) => {
+        if (settled) return
+        settled = true
+        window.removeEventListener('pagehide', leave)
+        if (undone) undo()
+        else commit?.()
+      }
+      const leave = () => settle(false)
+      window.addEventListener('pagehide', leave)
+      const id = add({
+        title,
+        description,
+        type: 'ok',
+        onClose: () => settle(false),
+        actionProps: { children: t.undo, onClick: () => { settle(true); close(id) } },
+      })
+    },
+    [add, close, t],
   )
 }

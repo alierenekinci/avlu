@@ -14,6 +14,8 @@ Bir seferde **tek ekran**. İşlev, metin ve adresler aynı kalır; yeni özelli
 - Ekranın testlerini çalıştır ve sonucu not et. Mümkünse önceki halin 390 ve 1280 px görüntüsünü al.
 - `npx avlu-kit init` çalıştır. Projede aynı adlı token'lar varsa (`--color-accent`, `--color-surface`, `--color-ink`, `--color-line` gibi) taşınmamış ekranların rengi değişir: çakışanları bul, kullanıcıya göster ve nasıl ilerleneceğini sor.
 
+- `npx avlu-kit check --baseline` çalıştır: taşınmamış ekranların ihlali kaydedilir, yeni yazılan denetlenir.
+
 ## 2. Eşle
 
 | Eski | avlu |
@@ -22,6 +24,10 @@ Bir seferde **tek ekran**. İşlev, metin ve adresler aynı kalır; yeni özelli
 | `<input>`, etiket, hata metni | `Field` + `Input` |
 | Elle yazılmış açılır liste, dışarı tıklama kodu | `Menu`, `Popover`, `Select` |
 | `window.confirm`, özel onay penceresi | `useConfirm` |
+| Silme onayı, geri alınabilen işte | `useUndo` |
+| Satır sonundaki "…" menüsü | `RowActions` |
+| Liste üstündeki arama kutusu | `Toolbar` + `SearchField` |
+| `toLocaleString`, elle para ve tarih yazımı | `useFormat` |
 | Tablo + arama + sıralama | `DataTable` |
 | Üst çubuk, kenar çubuğu | `AppShell` |
 | Gri kutu, "Yükleniyor…" | `Skeleton`, `EmptyState`, `ErrorState` |
@@ -34,6 +40,7 @@ Karşılığı olmayan özel parçayı zorlama; olduğu gibi bırak ve listele.
 ## 3. Bitir
 
 - Aynı testler geçiyor. Kırılan test davranış değişikliği gösteriyorsa testi değil kodu düzelt.
+- `npx avlu-kit check` temiz; sayı azaldıysa `npx avlu-kit check --baseline` ile kaydı düşür.
 - Klavye kısayolları ve adres parametreleri çalışıyor.
 - Artık kullanılmayan bileşeni silmeden önce başka yerde kullanılmadığını doğrula.
 - Kullanıcıya yaz: neler değişti, neler bilerek bırakıldı, önceki ve sonraki görüntü.

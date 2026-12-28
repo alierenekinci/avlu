@@ -1,9 +1,9 @@
 'use client'
 import {
-  AppShell, Badge, Button, CommandSearch, DataTable, Dialog, DialogClose, EmptyState, Field, Input, Menu, PageHeader, Panel, Select, SidePanel, StatRow,
-  Switch, Tabs, Term, useConfirm, useToast, type Column,
+  AppShell, Badge, Button, CommandSearch, CopyButton, DataTable, Dialog, DialogClose, EmptyState, Field, Input, PageHeader, Panel, RowActions, Select, SidePanel, StatRow,
+  Switch, Tabs, Term, useToast, useUndo, type Column,
 } from 'avlu-kit'
-import { Boxes, ClipboardList, Ellipsis, LayoutDashboard, Plus, Settings, Trash2, Truck, Users } from 'lucide-react'
+import { Boxes, ClipboardList, LayoutDashboard, Plus, Settings, Trash2, Truck, Users } from 'lucide-react'
 import { useMemo, useState, type FormEvent } from 'react'
 import { day, money, orders as initial, STATUS, weekly, type Order, type OrderStatus } from './orders-data'
 import { RevenueChart } from './revenue-chart'
@@ -52,7 +52,7 @@ function NewOrder({ onCreate }: { onCreate: (customer: string, item: string) => 
 
 export function DashboardPage() {
   const toast = useToast()
-  const [confirm, confirmDialog] = useConfirm()
+  const undoable = useUndo()
   const [orders, setOrders] = useState(initial)
   const [filter, setFilter] = useState<Filter>('hepsi')
   const [selected, setSelected] = useState<Order | null>(null)
@@ -66,12 +66,12 @@ export function DashboardPage() {
     setSelected((s) => (s?.id === o.id ? { ...s, status } : s))
     toast({ title: `${o.id}: ${STATUS[status].label.toLocaleLowerCase('tr-TR')}`, tone: 'ok' })
   }
-  const remove = async (o: Order) => {
-    const ok = await confirm({ title: `${o.id} silinsin mi?`, description: `${o.customer} siparişi listeden kalkar. Bu işlem geri alınamaz.`, action: 'Siparişi sil', danger: true })
-    if (!ok) return
+  const remove = (o: Order) => {
+    const at = orders.indexOf(o)
     setOrders((all) => all.filter((x) => x.id !== o.id))
     setPanelOpen(false)
-    toast({ title: `${o.id} silindi`, tone: 'ok' })
+    // Gerçek uygulamada sunucudan silme `commit` içinde yapılır.
+    undoable({ title: `${o.id} silindi`, undo: () => setOrders((all) => [...all.slice(0, at), o, ...all.slice(at)]) })
   }
 
   const columns: Column<Order>[] = [
@@ -84,11 +84,11 @@ export function DashboardPage() {
     { id: 'durum', header: 'Durum', cell: (o) => <Badge tone={STATUS[o.status].tone}>{STATUS[o.status].label}</Badge> },
     {
       id: 'islem', header: '', align: 'end', cell: (o) => (
-        <Menu
-          trigger={<Button variant="plain" size="icon-sm" aria-label={`${o.id} işlemleri`}><Ellipsis aria-hidden /></Button>}
+        <RowActions
+          name={o.id}
           items={[
             { label: 'Kargoya ver', icon: <Truck aria-hidden />, disabled: o.status === 'kargoda' || o.status === 'teslim', onSelect: () => setStatus(o, 'kargoda') },
-            { label: 'Sil', icon: <Trash2 aria-hidden />, danger: true, separated: true, onSelect: () => void remove(o) },
+            { label: 'Sil', icon: <Trash2 aria-hidden />, danger: true, separated: true, onSelect: () => remove(o) },
           ]}
         />
       ),
@@ -117,10 +117,13 @@ export function DashboardPage() {
         />
       )}
       panel={
-        <SidePanel open={panelOpen && selected !== null} onOpenChange={setPanelOpen} title={selected?.id}>
+        <SidePanel open={panelOpen && selected !== null} onOpenChange={setPanelOpen} title={selected?.id} resizeKey="siparis">
           {selected && (
             <div className="space-y-5 text-small">
-              <Badge tone={STATUS[selected.status].tone}>{STATUS[selected.status].label}</Badge>
+              <div className="flex items-center justify-between">
+                <Badge tone={STATUS[selected.status].tone}>{STATUS[selected.status].label}</Badge>
+                <CopyButton value={selected.id}>Numarayı kopyala</CopyButton>
+              </div>
               <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3">
                 {[['Müşteri', selected.customer], ['Şehir', selected.city], ['Ürün', `${selected.quantity} × ${selected.item}`], ['Teslim', day(selected.due)], ['Tutar', money(selected.total)]].map(([k, v]) => (
                   <div key={k} className="contents"><dt className="text-ink-2">{k}</dt><dd className="text-right font-medium">{v}</dd></div>
@@ -129,7 +132,7 @@ export function DashboardPage() {
               <div className="border-y border-line py-1"><Switch defaultChecked>Müşteriye haber ver</Switch></div>
               <div className="flex flex-col gap-2">
                 <Button disabled={selected.status === 'teslim'} onClick={() => setStatus(selected, 'teslim')}>Teslim edildi olarak işaretle</Button>
-                <Button variant="soft" className="text-danger" onClick={() => void remove(selected)}>Siparişi sil</Button>
+                <Button variant="soft" className="text-danger" onClick={() => remove(selected)}>Siparişi sil</Button>
               </div>
             </div>
           )}
@@ -189,7 +192,6 @@ export function DashboardPage() {
           </Panel>
         </div>
       </div>
-      {confirmDialog}
     </AppShell>
   )
 }

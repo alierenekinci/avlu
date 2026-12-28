@@ -24,11 +24,11 @@ export function Sheet({ open, onOpenChange, side, size = 'sm', title, footer, ch
   return (
     <Base.Root open={open} onOpenChange={(o) => onOpenChange(o)}>
       <Base.Portal>
-        <Base.Backdrop data-avlu="" className="fixed inset-0 z-50 bg-scrim transition-opacity duration-250 data-ending-style:opacity-0 data-starting-style:opacity-0" />
+        <Base.Backdrop data-avlu="" className="fixed inset-0 z-50 bg-scrim transition-opacity duration-250 data-ending-style:duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <Base.Popup
           data-avlu=""
           className={cn(
-            'fixed inset-y-0 z-50 flex flex-col bg-surface text-ink shadow-float outline-none transition-[translate,opacity] duration-300 ease-avlu',
+            'fixed inset-y-0 z-50 flex flex-col bg-surface text-ink shadow-float outline-none transition-[translate,opacity] duration-300 ease-avlu data-ending-style:duration-200',
             side !== 'full' && !large && 'w-[min(22rem,calc(100vw-3rem))]',
             side === 'left' && 'left-0 data-ending-style:-translate-x-full data-starting-style:-translate-x-full',
             side === 'right' && 'right-0 data-ending-style:translate-x-full data-starting-style:translate-x-full',

@@ -67,8 +67,9 @@ test('tablo: Türkçe harf duyarsız arama, sıralama, silme', async ({ page }) 
 
   await page.getByRole('button', { name: 'S-1064 işlemleri' }).click()
   await page.getByRole('menuitem', { name: 'Sil' }).click()
-  await page.getByRole('button', { name: 'Siparişi sil' }).click()
   await expect(page.getByText('63 satır')).toBeVisible()
+  await page.getByRole('button', { name: 'Geri al' }).click()
+  await expect(page.getByText('64 satır')).toBeVisible()
 })
 
 test('Ctrl+K arar ve kaydı yan panelde açar', async ({ page }) => {

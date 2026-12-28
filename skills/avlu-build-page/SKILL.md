@@ -5,7 +5,7 @@ description: Bir brief'ten avlu kitiyle sayfa kurar (tanıtım, ürün, fiyat sa
 
 # Sayfa kur
 
-Önce `.claude/avlu/tasarim.md` ve `.claude/avlu/metin.md` dosyalarını oku.
+Önce `.claude/avlu/tasarim.md` ve `.claude/avlu/metin.md` dosyalarını oku. Uygulama ekranıysa `.claude/avlu/ekran.md` dosyasını da oku; sıra ve durum kuralları oradadır.
 
 ## 1. Brief'i tamamla
 
@@ -19,7 +19,7 @@ Sayı, müşteri yorumu, fiyat ve logo uydurma. Eksikse yerini `[fiyat]` gibi a�
 | Fiziksel ürün | `product-hero`, `sticky-scroll`, `bento-grid`, `compare` | `npx avlu-kit add product` |
 | Yazılım, hizmet | `hero`, `feature-row`, `bento-grid`, `faq` | `npx avlu-kit add saas` |
 | Fiyat | `pricing`, `compare`, `faq` | `npx avlu-kit add pricing-page` |
-| Uygulama ekranı | `AppShell`, `PageHeader`, `StatRow`, `DataTable`, `SidePanel` | `npx avlu-kit add dashboard` |
+| Uygulama ekranı | `AppShell`, `PageHeader`, `Toolbar`, `DataTable`, `SidePanel` | `npx avlu-kit add dashboard` |
 
 `npx avlu-kit list` bütün bölümleri gösterir. İhtiyacın olanı `npx avlu-kit add <ad>` ile ekle, dosyadaki prop açıklamalarını oku.
 Örnek sayfa düzen fikri içindir; metnini, rengini ve bölüm sırasını olduğu gibi taşıma.
@@ -38,5 +38,5 @@ Bir bölümün cümlesi yoksa o bölümü çıkar. 5-8 bölüm yeter.
 
 ## 5. Denetle
 
-Tip denetimini ve derlemeyi çalıştır. Tarayıcı aracın varsa 390 ve 1280 px'te bak; yoksa bakmadığını söyle.
+`npx avlu-kit check`, tip denetimi ve derlemeyi çalıştır. Tarayıcı aracın varsa 390 ve 1280 px'te bak; yoksa bakmadığını söyle.
 Sonra `avlu-design-review` skill'indeki listeyi uygula ve bulduklarını düzelt.

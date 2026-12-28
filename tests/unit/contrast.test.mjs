@@ -20,7 +20,7 @@ const ratio = (a, b) => {
 const text = [
   ...['ground', 'surface', 'sunken'].flatMap((bg) => ['ink', 'ink-2', 'accent', 'danger'].map((fg) => [fg, bg])),
   ['ok', 'surface'], ['warn', 'surface'], ['accent-ink', 'accent'], ['accent-ink', 'accent-hover'], ['ground', 'danger'], ['ground', 'ink'],
-  ['accent', 'accent-soft'], ['ok', 'ok-soft'], ['warn', 'warn-soft'], ['danger', 'danger-soft'], ['ink', 'danger-soft'],
+  ...['accent-soft', 'ok-soft', 'warn-soft'].map((bg) => ['ink', bg]), ['accent', 'accent-soft'], ['ok', 'ok-soft'], ['warn', 'warn-soft'], ['danger', 'danger-soft'], ['ink', 'danger-soft'],
 ]
 /** Form kenarı ve düğme çizgisi: metin değil, 3:1 yeter */
 const lines = [['line-strong', 'ground'], ['line-strong', 'surface']]

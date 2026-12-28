@@ -56,4 +56,5 @@ import { AvluProvider, en } from 'avlu-kit'
 <AvluProvider labels={en} locale="en">
 ```
 
+Para birimi `currency="EUR"` ile değişir (varsayılan TRY).
 Tek metni değiştirmek için `labels={{ retry: 'Yeniden yükle' }}`.

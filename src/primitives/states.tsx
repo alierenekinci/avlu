@@ -4,11 +4,11 @@ import { cn } from '../lib/cn.ts'
 import { useLabels } from '../lib/provider.tsx'
 import { Button } from './button.tsx'
 
-/** Yükleniyor iskeleti. Gelecek içeriğin satır sayısını ve yüksekliğini ver ki sayfa zıplamasın. */
+/** Yükleniyor iskeleti; 300 ms'den kısa beklemede görünmez, yerini tutar. Gelecek içeriğin satır sayısını ve yüksekliğini ver ki sayfa zıplamasın. */
 export function Skeleton({ rows = 3, rowClassName = 'h-14', className }: { rows?: number; rowClassName?: string; className?: string }) {
   const t = useLabels()
   return (
-    <div role="status" aria-label={t.loading} className={cn('space-y-3', className)}>
+    <div role="status" aria-label={t.loading} className={cn('avlu-late space-y-3', className)}>
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className={cn('animate-pulse rounded-field bg-sunken motion-reduce:animate-none', rowClassName)} />
       ))}

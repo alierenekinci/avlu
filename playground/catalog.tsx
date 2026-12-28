@@ -1,9 +1,9 @@
 import {
-  Accordion, ActionBar, ActiveFilters, Badge, Button, Card, Checkbox, ChipGroup, Combobox, Dialog, DialogClose, EmptyState, ErrorState, Field, HeatMatrix, Input, MediaFrame, MediaItem, Menu,
-  Popover, Price, Rail, RangeTrack, Section, Segmented, Select, Skeleton, Slider, Sparkline, SpecList, StatRow,
-  Switch, Tabs, Term, Textarea, TextLink, ToggleButton, Tooltip, useConfirm, useToast, type Density, type MatrixSelection,
+  Accordion, ActionBar, ActiveFilters, Badge, Banner, Breadcrumbs, Button, Card, Checkbox, ChipGroup, CodeInput, Combobox, CopyButton, Dialog, DialogClose, EmptyState, ErrorState, Field, FilterPanel, HeatMatrix, Input, Kbd, MediaFrame, MediaItem, Menu, PageHeader,
+  Popover, Price, Rail, RangeSlider, RangeTrack, RowActions, SearchField, Section, Segmented, Select, Skeleton, Slider, Sparkline, SpecList, StatRow, Steps,
+  Switch, Tabs, Term, Textarea, TextLink, ToggleButton, Toolbar, Tooltip, fold, useConfirm, useFormat, useToast, useUndo, type Density, type MatrixSelection,
 } from 'avlu-kit'
-import { Armchair, Copy, Inbox, LayoutGrid, List, Pencil, Trash2 } from 'lucide-react'
+import { Armchair, Copy, Inbox, LayoutGrid, Plus, List, Pencil, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
 const colors = ['ground', 'surface', 'sunken', 'line', 'line-strong', 'ink', 'ink-2', 'accent', 'accent-soft', 'ok', 'warn', 'danger']
@@ -30,6 +30,7 @@ function Finder() {
   const [room, setRoom] = useState<string[]>(['Mutfak'])
   const [cell, setCell] = useState<MatrixSelection>({ row: null, column: null })
   const [view, setView] = useState<'kart' | 'liste'>('kart')
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const [budget, setBudget] = useState(3000)
   const [saved, setSaved] = useState(false)
   const [added, setAdded] = useState<string[]>([])
@@ -47,7 +48,10 @@ function Finder() {
           onSelectionChange={setCell}
         />
         <div className="min-w-0 space-y-5">
-          <ChipGroup legend="Oda" value={room} onValueChange={setRoom} items={rooms.map((value, i) => ({ value, label: value, count: [22, 30, 20, 5][i] }))} />
+          <Button variant="outline" className="lg:hidden" onClick={() => setFiltersOpen(true)}>Süzgeçler</Button>
+          <FilterPanel title="Süzgeçler" open={filtersOpen} onOpenChange={setFiltersOpen} resultLabel="Sandalyeleri göster" clearLabel="Temizle" onClear={() => setRoom([])}>
+            <ChipGroup legend="Oda" value={room} onValueChange={setRoom} items={rooms.map((value, i) => ({ value, label: value, count: [22, 30, 20, 5][i] }))} />
+          </FilterPanel>
           <ActiveFilters items={filters} onClear={() => setRoom([])} />
           <Segmented label="Görünüm" value={view} onValueChange={setView} items={[{ value: 'kart', label: 'Kart', icon: <LayoutGrid aria-hidden /> }, { value: 'liste', label: 'Liste', icon: <List aria-hidden /> }]} />
           <Slider label="Bütçe" value={budget} onValueChange={setBudget} min={500} max={6000} step={100} format={(n) => `${n.toLocaleString('tr-TR')} TL`} />
@@ -80,6 +84,68 @@ function Finder() {
         <ToggleButton size="sm" pressed={saved} onPressedChange={setSaved} pressedLabel="Listemde">Listeme ekle</ToggleButton>
       </ActionBar>
     </>
+  )
+}
+
+const people = [
+  { name: 'Şahin Mobilya', seen: 0, total: 1_250_000 },
+  { name: 'Işık Kafe', seen: 1, total: 125_400 },
+  { name: 'Çınar Kitabevi', seen: 4, total: 1_200 },
+]
+const ago = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return d }
+
+/** Bir uygulama ekranının parçaları birlikte. Sıra kuralı: rules/ekran.md */
+function Screen() {
+  const format = useFormat()
+  const undoable = useUndo()
+  const [banner, setBanner] = useState(true)
+  const [query, setQuery] = useState('')
+  const [range, setRange] = useState<[number, number]>([1000, 4000])
+  const [step, setStep] = useState(1)
+  const [saving, setSaving] = useState(false)
+  const [code, setCode] = useState('')
+  const [codeError, setCodeError] = useState('')
+  const [rows, setRows] = useState(people)
+  const visible = rows.filter((p) => fold(p.name).includes(fold(query)))
+  const remove = (name: string) => {
+    const before = rows
+    setRows(rows.filter((p) => p.name !== name))
+    undoable({ title: `${name} silindi`, undo: () => setRows(before) })
+  }
+  return (
+    <div className="space-y-6">
+      {banner && <Banner tone="warn" title="Ücretsiz planda 3 müşteri kaldı" action={<Button size="sm" variant="outline">Planları gör</Button>} onDismiss={() => setBanner(false)}>Sınır dolunca yeni müşteri eklenemez.</Banner>}
+      <PageHeader
+        breadcrumbs={<Breadcrumbs items={[{ label: 'Defter', href: '#ekran' }, { label: 'Müşteriler', href: '#ekran' }, { label: 'Kayıtlı müşteriler' }]} />}
+        title="Kayıtlı müşteriler"
+        description="Son bir yılda sipariş verenler."
+        actions={<Button loading={saving} onClick={() => { setSaving(true); setTimeout(() => setSaving(false), 2000) }}><Plus aria-hidden />Müşteri ekle</Button>}
+      />
+      <Toolbar
+        search={<SearchField label="Müşteri ara" value={query} onValueChange={setQuery} status={`${visible.length} müşteri`} />}
+        actions={<><CopyButton value="defter.example.com/musteriler" variant="soft">Bağlantıyı kopyala</CopyButton><Kbd keys="mod+k" /></>}
+      />
+      {visible.length === 0 ? <EmptyState title="Eşleşen müşteri yok" action={<Button size="sm" variant="soft" onClick={() => setQuery('')}>Aramayı temizle</Button>} /> : (
+        <ul className="border-y border-line">
+          {visible.map((p) => (
+            <li key={p.name} className="flex items-center gap-4 border-b border-line py-2 last:border-0">
+              <div className="min-w-0 flex-1"><p className="truncate text-small font-medium">{p.name}</p><p className="text-caption text-ink-2">Son sipariş: {format.relative(ago(p.seen))}</p></div>
+              <span className="text-small tabular-nums">{format.moneyShort(p.total)}</span>
+              <RowActions name={p.name} items={[{ label: 'Düzenle', icon: <Pencil aria-hidden /> }, { label: 'Müşteriyi sil', icon: <Trash2 aria-hidden />, danger: true, separated: true, onSelect: () => remove(p.name) }]} />
+            </li>
+          ))}
+        </ul>
+      )}
+      <StatRow items={[{ label: 'Bekleniyor', value: undefined }, { label: 'Alınamadı', value: null, change: 'Kargo servisi yanıt vermedi' }, { label: 'Sıfır', value: 0 }, { label: 'Ciro', value: format.moneyShort(1_376_600) }]} />
+      <Steps label="Mağaza kurulumu" current={step} items={[{ label: 'Bilgiler' }, { label: 'Ödeme', description: 'IBAN ve vergi no' }, { label: 'Kargo' }, { label: 'Yayın' }]} />
+      <div className="flex gap-2"><Button size="sm" variant="soft" disabled={step === 0} onClick={() => setStep(step - 1)}>Önceki adım</Button><Button size="sm" variant="soft" disabled={step === 4} onClick={() => setStep(step + 1)}>Sonraki adım</Button></div>
+      <div className="grid gap-6 sm:grid-cols-2">
+        <RangeSlider label="Fiyat aralığı" value={range} onValueChange={setRange} min={0} max={6000} step={100} format={format.money} />
+        <Field label="Doğrulama kodu" description="Denemek için 123456 yaz." error={codeError}>
+          <CodeInput value={code} onValueChange={(v) => { setCode(v); setCodeError('') }} onComplete={(v) => setCodeError(v === '123456' ? '' : 'Kod yanlış. Mesajdaki kodu yeniden kontrol et.')} />
+        </Field>
+      </div>
+    </div>
   )
 }
 
@@ -158,6 +224,7 @@ export function Catalog() {
             <Button variant="soft" onClick={() => toast({ title: 'Değişiklikler kaydedildi', tone: 'ok' })}>Bildirim göster</Button>
           </div>
         </Block>
+        <Block id="ekran" title="Uygulama ekranı"><Screen /></Block>
         <Block id="bulucu" title="Bulma ve karşılaştırma"><Finder /></Block>
         <Block id="durum" title="Durumlar">
           <div className="flex flex-wrap gap-2"><Badge>Taslak</Badge><Badge tone="accent">Kargoda</Badge><Badge tone="ok">Teslim edildi</Badge><Badge tone="warn">Bekliyor</Badge><Badge tone="danger">Gecikti</Badge></div>

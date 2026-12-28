@@ -34,7 +34,7 @@ export const buttonVariants = cva(
 )
 
 export interface ButtonProps extends useRender.ComponentProps<'button'>, VariantProps<typeof buttonVariants> {
-  /** İşlem sürerken: düğme genişliğini korur, tekrar basılamaz. */
+  /** İşlem sürerken: düğme genişliğini korur, tekrar basılamaz. Gösterge 300 ms'den kısa işte hiç görünmez. */
   loading?: boolean
 }
 
@@ -47,11 +47,13 @@ export function Button({ render, variant, size, loading, className, disabled, ch
       {
         ...(render ? {} : { type: 'button', disabled: disabled || loading }),
         'aria-busy': loading || undefined,
-        className: cn(buttonVariants({ variant, size }), className),
+        className: cn(buttonVariants({ variant, size }), loading && 'relative', className),
         children: loading ? (
           <>
-            <LoaderCircle className="animate-spin" aria-hidden />
-            {children}
+            <span className="avlu-busy-label inline-flex items-center gap-2">{children}</span>
+            <span className="avlu-late absolute inset-0 grid place-items-center" aria-hidden>
+              <LoaderCircle className="animate-spin motion-reduce:animate-none" />
+            </span>
           </>
         ) : children,
       },

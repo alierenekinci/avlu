@@ -13,6 +13,7 @@ export function Hero({ title, lead, actions, visual }: HeroProps) {
   return (
     <section id="top" className="px-gutter pt-[clamp(3.5rem,2rem+6vw,8rem)]">
       <div className="mx-auto max-w-page">
+        {/* avlu-izin: açılış başlığı geniş ekranda title-1 ile display arasında durur */}
         <h1 className="max-w-[14em] text-title-1 font-semibold md:text-[clamp(3.25rem,1.4rem+4.6vw,5.75rem)] md:leading-none md:tracking-[-0.038em]">{title}</h1>
         <div className="mt-7 flex flex-col gap-7 md:mt-9 md:flex-row md:items-end md:justify-between">
           <p className="max-w-[34em] text-lead text-ink-2">{lead}</p>

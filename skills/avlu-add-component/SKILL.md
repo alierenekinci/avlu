@@ -1,6 +1,6 @@
 ---
 name: avlu-add-component
-description: avlu kurallarına uygun yeni bir React bileşeni ekler ya da var olanı genişletir. Kullanıcı kitte olmayan bir parça (tarih seçici, takvim, adım göstergesi, yükleme alanı gibi) istediğinde kullan.
+description: avlu kurallarına uygun yeni bir React bileşeni ekler ya da var olanı genişletir. Kullanıcı kitte olmayan bir parça (tarih seçici, takvim, yükleme alanı gibi) istediğinde kullan.
 ---
 
 # Bileşen ekle
@@ -25,12 +25,14 @@ Klavye, odak ve ekran okuyucu davranışını elle yazma. Sırayla dene:
 - Renk ve boyut token'lardan. Kontrol yüksekliği `h-control`, köşe `rounded-field` ya da `rounded-button`.
 - Sınıf birleştirme `cn()` ile; dışarıdan gelen `className` en sonda.
 - Durum yalnız renkle anlatılmaz.
+- Kapanış hareketi açılıştan kısa, `motion-reduce:` karşılığı var.
 - Bileşen kendi dış boşluğunu (margin) vermez.
 - Birden çok yerde kullanılacaksa `@container` ile kendi genişliğine uyar.
 - Etkileşim varsa dosyanın başında `'use client'`.
 
 ## 4. Kontrol
 
+- `npx avlu-kit check` temiz.
 - Yalnız klavyeyle kullan: Tab, Enter, Esc, oklar. Odak görünür ve kaybolmaz.
 - Açık ve koyu tema, rahat ve sıkı yoğunluk, 360 px.
 - Uzun metin, boş veri, hata ve yükleniyor durumu.

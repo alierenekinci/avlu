@@ -4,14 +4,17 @@ Hareket bir şeyi açıklar: ne açıldı, ne değişti, nereden geldi. Açıkla
 
 ## Hangi durumda ne
 
-| Durum | Araç | Süre |
-|---|---|---|
-| Basma, üzerine gelme | `transition-colors` | 150 ms |
-| Menü, balon, seçim | Bileşende hazır | 150 ms |
-| Pencere, kenar paneli | Bileşende hazır | 250-300 ms |
-| Ürünün durum değiştirmesi | `StickyScroll` ya da kullanıcı kontrolü | 500-700 ms |
-| Bölümün belirmesi | `Reveal` | Kaydırmaya bağlı |
+| Durum | Araç | Açılış | Kapanış |
+|---|---|---|---|
+| Basma, üzerine gelme | `transition-colors` | 150 ms | 150 ms |
+| Menü, balon, seçim | Bileşende hazır | 150 ms | 100 ms |
+| Pencere, kenar paneli, bildirim | Bileşende hazır | 300 ms | 200 ms |
+| Ürünün durum değiştirmesi | `StickyScroll` ya da kullanıcı kontrolü | 500-700 ms | |
+| Bölümün belirmesi | `Reveal` | Kaydırmaya bağlı | |
 
+- Kapanış açılıştan kısadır: kullanıcı işini bitirmiştir, bekletme. `data-ending-style:duration-200`.
+- Klavye kısayoluyla ve günde onlarca kez yapılan iş hareketsizdir (sekme değiştirme, satır seçme).
+- Panel açılıp kapanırken içindeki metin yeniden satır kırmaz: genişliği değil, yeri canlandır.
 - Eğri: `ease-avlu`. Sıçrayan (bounce) eğri yok.
 - Yalnız `opacity`, `translate`, `scale`, `rotate` ve renk canlandırılır. Genişlik ve yükseklik yalnız `Accordion` ve kenar çubuğu gibi yer değiştiren parçada.
 - `Reveal` sayfada en çok iki üç kez. İlk ekrana hiç konmaz.

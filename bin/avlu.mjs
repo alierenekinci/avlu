@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { scan } from './rules.mjs'
 
 const kit = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const cwd = process.cwd()
@@ -56,11 +57,12 @@ function syncClaude() {
   const block = `${start}
 ## Arayüz: avlu
 
-Bu proje arayüzde avlu kitini kullanır. Arayüz yazmadan önce \`.claude/avlu/tasarim.md\` dosyasını oku.
+Bu proje arayüzde avlu kitini kullanır. Arayüz yazmadan önce \`.claude/avlu/tasarim.md\` dosyasını, uygulama ekranı için ayrıca \`.claude/avlu/ekran.md\` dosyasını oku.
 
 - Bileşenler \`avlu-kit\` paketinden gelir; düğme, alan, pencere ve tabloyu yeniden yazma.
 - Hazır bölümler: \`npx avlu-kit list\`, eklemek için \`npx avlu-kit add <ad>\`. Kopyalanan dosyalar projenindir, değiştirilebilir.
 - Renk ve yazı boyutu yalnız token'lardan (\`text-ink-2\`, \`text-title-1\`). \`text-[13px]\` ve \`bg-gray-100\` yazma.
+- Bitirmeden \`npx avlu-kit check\` çalıştır.
 - Yeni sayfa için \`avlu-build-page\`, denetim için \`avlu-design-review\` skill'ini kullan.
 ${end}`
   const old = existsSync(file) ? read(file) : ''
@@ -146,14 +148,59 @@ function list() {
   say('\nEklemek için: npx avlu-kit add <ad>')
 }
 
+/** Kuralları kodda arar. Eski projede `--baseline` bugünkü sayıyı kaydeder: sonra yalnız yeni ihlal hata sayılır. */
+function check() {
+  const baseline = flag('baseline')
+  const force = flag('force')
+  const dirs = args.length ? args : ['src', 'app', 'components', 'pages'].filter((d) => existsSync(join(cwd, d)))
+  if (!dirs.length) fail('Denetlenecek klasörü yaz: npx avlu-kit check arayuz')
+  const files = []
+  const walk = (p) => {
+    if (statSync(p).isFile()) { if (/\.[jt]sx$/.test(p)) files.push(p); return }
+    for (const e of readdirSync(p, { withFileTypes: true })) if (!e.name.startsWith('.') && !SKIP.has(e.name)) walk(join(p, e.name))
+  }
+  for (const d of dirs) {
+    if (!existsSync(resolve(cwd, d))) fail(`Klasör yok: ${d}`)
+    walk(resolve(cwd, d))
+  }
+  const store = join(cwd, 'avlu-check.json')
+  const known = existsSync(store) ? JSON.parse(read(store)) : null
+  const scanned = new Set()
+  const found = {}
+  for (const file of new Set(files)) {
+    const name = relative(cwd, file).split(sep).join('/')
+    scanned.add(name)
+    for (const f of scan(read(file))) ((found[name] ??= {})[f.rule] ??= []).push(f)
+  }
+  const extra = Object.entries(found).flatMap(([name, rules]) => Object.entries(rules).filter(([rule, list]) => list.length > (known?.[name]?.[rule] ?? 0)).map(([rule, list]) => ({ name, rule, list })))
+  if (baseline) {
+    if (known && extra.length && !force) fail(`Kayıt yalnız azalır. Yeni ihlal var: ${extra.map((e) => `${e.name} (${e.rule})`).join(', ')}\nYine de kaydetmek için: npx avlu-kit check --baseline --force`)
+    const rest = Object.fromEntries(Object.entries(known ?? {}).filter(([name]) => !scanned.has(name) && existsSync(join(cwd, name))))
+    const next = { ...rest, ...Object.fromEntries(Object.entries(found).map(([name, rules]) => [name, Object.fromEntries(Object.entries(rules).map(([rule, list]) => [rule, list.length]))])) }
+    writeFileSync(store, `${JSON.stringify(Object.fromEntries(Object.entries(next).sort(([a], [b]) => (a < b ? -1 : 1))), null, 2)}\n`)
+    say('✓ Bugünkü durum avlu-check.json dosyasına yazıldı. Bundan sonra yalnız yeni ihlal hata sayılır.')
+    return
+  }
+  for (const { name, list } of extra) for (const f of list) say(`${name}:${f.line}  ${f.say}\n    ${f.text}`)
+  if (extra.length) {
+    say(`\n${extra.reduce((n, e) => n + e.list.length, 0)} ihlal. Bilerek yapıldıysa üst satıra yaz: // avlu-izin: nedeni`)
+    process.exitCode = 1
+    return
+  }
+  const waiting = Object.values(found).flatMap(Object.values).reduce((n, l) => n + l.length, 0)
+  say(`✓ ${scanned.size} dosya kurallara uyuyor${waiting ? ` (önceden kayıtlı ${waiting} ihlal bekliyor)` : ''}`)
+}
+
 const help = `avlu: React ve Tailwind CSS için tasarım kiti
 
   npx avlu-kit init [--css <dosya>]           Stilleri, skill'leri ve kuralları projeye bağlar. Güncelleme sonrası yeniden çalıştır.
   npx avlu-kit list                           Bölümleri ve örnek sayfaları listeler
-  npx avlu-kit add <ad…> [--dir <klasör>]     Bölümü projeye kopyalar. Var olan dosyaya dokunmaz; ezmek için --force`
+  npx avlu-kit add <ad…> [--dir <klasör>]     Bölümü projeye kopyalar. Var olan dosyaya dokunmaz; ezmek için --force
+  npx avlu-kit check [klasör…]                Tasarım kurallarını kodda arar. Eski projede önce --baseline ile bugünkü durumu kaydet`
 
 if (command === 'init') init()
 else if (command === 'add') add()
 else if (command === 'list') list()
+else if (command === 'check') check()
 else if (!command || command === 'help' || command === '--help') say(help)
 else fail(`Bilinmeyen komut: ${command}\n\n${help}`)

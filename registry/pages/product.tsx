@@ -41,6 +41,7 @@ function Opening() {
       controls={
         <label className="mx-auto flex max-w-sm items-center gap-4 text-small text-ink">
           <span className="shrink-0">Işığı ayarla</span>
+          {/* avlu-izin: lamba ışığının rengi */}
           <input type="range" min={0} max={100} value={level} onChange={(e) => setLevel(+e.target.value)} className="h-11 w-full cursor-pointer accent-[#ffc987]" />
           <output className="w-12 text-right tabular-nums">%{level}</output>
         </label>
@@ -80,6 +81,7 @@ function Battery() {
   return (
     <div className="px-7 pb-8 md:px-8">
       <div className="flex h-16 items-stretch gap-1 rounded-2xl border border-line-strong p-1.5">
+        {/* avlu-izin: lamba ışığının rengi */}
         {Array.from({ length: 12 }, (_, i) => <span key={i} className="flex-1 rounded-[0.4rem] bg-[#ffc987]" style={{ opacity: 1 - i * 0.065 }} />)}
       </div>
       <p className="mt-3 flex justify-between text-small text-ink-2"><span>18.00</span><span>06.00</span></p>

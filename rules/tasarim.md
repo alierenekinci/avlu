@@ -2,7 +2,7 @@
 
 Amaç: ürünün kendisini öne çıkaran, sakin ve ferah sayfalar. Kurallar ölçülebilir; "ferah olsun" yerine sayı verir.
 
-Ayrıntılar: [hareket.md](hareket.md) (animasyon), [metin.md](metin.md) (yazım).
+Ayrıntılar: [ekran.md](ekran.md) (uygulama ekranı), [hareket.md](hareket.md) (animasyon), [metin.md](metin.md) (yazım).
 
 ## 1. Önce karar ver
 
@@ -48,6 +48,7 @@ Sayfayı yazmadan önce tek cümleyle yanıtla:
 - Art arda iki bölüm aynı düzende olmasın.
 - Hepsi aynı boyda kart dizisi yapma. Biri önemliyse `BentoGrid` ile büyüt, hepsi eşitse çizgili liste kullan.
 - Kart içine kart koyma.
+- İç içe köşede iç yarıçap = dış yarıçap − aradaki boşluk, en az 4 px. İkisi aynı olursa köşe kalın görünür.
 
 ## 6. Mobil ve masaüstü
 
@@ -56,6 +57,7 @@ Sayfayı yazmadan önce tek cümleyle yanıtla:
 - Hiçbir işlev yalnız hover'a bağlı olmaz. Önemli bilgi `Tooltip` içinde durmaz; `Term` ya da görünür metin kullan.
 - Dokunma alanı en az 44 px.
 - Tam yükseklik `svh` ile verilir, `vh` ile değil.
+- Yana kayan şerit kaydığını belli eder: `avlu-fade-x` sınıfı görünmeyen ucu soldurur.
 
 ## 7. Yapma listesi
 
@@ -73,3 +75,14 @@ Bunlar sayfayı "yapay zekâ yapmış" gibi gösterir:
 
 `--font-sans` Apple cihazlarda sistem fontunu, diğerlerinde Inter'i kullanır. SF Pro dosyasını projeye koyma: lisansı web'e gömmeye izin vermiyor.
 Marka fontu varsa projenin CSS'inde `@theme { --font-sans: … }` ile değiştir.
+
+## 9. Denetim
+
+Kodda aranabilen kurallar otomatik denetlenir: `npx avlu-kit check`. Bilerek uymadığın satırın üstüne nedenini yaz:
+
+```tsx
+{/* avlu-izin: ürünün kendi ışık rengi */}
+<span className="bg-[#ffc987]" />
+```
+
+Tailwind'de olmayan bir sınıf (`text-title`, `rounded-panl`) hata vermez, sessizce hiçbir şey yapmaz. Token adını ezberden yazma.

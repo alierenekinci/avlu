@@ -29,6 +29,22 @@ export interface AvluLabels {
   playVideo: string
   openList: string
   activeFilters: string
+  dismiss: string
+  breadcrumb: string
+  stepDone: string
+  stepCurrent: string
+  stepError: string
+  minimum: string
+  maximum: string
+  digit: (n: number, total: number) => string
+  clearSearch: string
+  copy: string
+  copied: string
+  copyFailed: string
+  undo: string
+  rowActions: (name: string) => string
+  unavailable: string
+  resizePanel: string
 }
 
 export const tr: AvluLabels = {
@@ -61,6 +77,22 @@ export const tr: AvluLabels = {
   playVideo: 'Videoyu oynat',
   openList: 'Listeyi aç',
   activeFilters: 'Etkin süzgeçler',
+  dismiss: 'Bu bildirimi kapat',
+  breadcrumb: 'Konum',
+  stepDone: 'tamamlandı',
+  stepCurrent: 'şu anki adım',
+  stepError: 'düzeltilmeli',
+  minimum: 'en az',
+  maximum: 'en çok',
+  digit: (n, t) => `${t} haneden ${n}.`,
+  clearSearch: 'Aramayı temizle',
+  copy: 'Kopyala',
+  copied: 'Kopyalandı',
+  copyFailed: 'Kopyalanamadı. Metni seçip elle kopyala.',
+  undo: 'Geri al',
+  rowActions: (n) => `${n} işlemleri`,
+  unavailable: 'alınamadı',
+  resizePanel: 'Panel genişliği',
 }
 
 export const en: AvluLabels = {
@@ -93,4 +125,20 @@ export const en: AvluLabels = {
   playVideo: 'Play video',
   openList: 'Open list',
   activeFilters: 'Active filters',
+  dismiss: 'Dismiss this message',
+  breadcrumb: 'Breadcrumb',
+  stepDone: 'completed',
+  stepCurrent: 'current step',
+  stepError: 'needs attention',
+  minimum: 'minimum',
+  maximum: 'maximum',
+  digit: (n, t) => `Digit ${n} of ${t}`,
+  clearSearch: 'Clear search',
+  copy: 'Copy',
+  copied: 'Copied',
+  copyFailed: 'Could not copy. Select the text and copy it yourself.',
+  undo: 'Undo',
+  rowActions: (n) => `${n} actions`,
+  unavailable: 'not available',
+  resizePanel: 'Panel width',
 }

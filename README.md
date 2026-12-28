@@ -42,6 +42,13 @@ npx avlu-kit add hero pricing     # src/components/avlu/sections/ altına kopyal
 npx avlu-kit add product          # örnek sayfayı bütün bölümleriyle ekler
 ```
 
+Tasarım kurallarını kodda denetle:
+
+```bash
+npx avlu-kit check                # hata varsa dosya ve satırı yazar
+npx avlu-kit check --baseline     # eski projede: bugünküleri kaydet, sonra yalnız yenisini hata say
+```
+
 Claude Code ile: "Bu marka için tanıtım sayfası yap" demen yeterli; `avlu-build-page` skill'i devreye girer.
 
 ## Güncelleme
@@ -58,6 +65,7 @@ Projene kopyaladığın bölümler değişmez.
 - [Bileşenler](docs/bilesenler.md)
 - [Tema ve marka rengi](docs/tema.md)
 - [Tasarım kuralları](rules/tasarim.md)
+- [Uygulama ekranı kuralları](rules/ekran.md)
 
 ## Geliştirme
 

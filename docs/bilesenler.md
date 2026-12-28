@@ -17,12 +17,18 @@ Canlı örnekler için `npm run dev`. Bütün prop'ların açıklaması editörd
 | `Dialog`, `DialogClose` | Kısa iş | Telefonda alttan açılır |
 | `useConfirm` | Geri alınamaz işlem | `confirmDialog` çıktıya konmalı |
 | `Popover`, `Term`, `Tooltip` | Ek bilgi | `Tooltip` dokunmatikte görünmez |
-| `Menu` | İşlem listesi | |
+| `Menu`, `RowActions` | İşlem listesi; satırın "⋯" menüsü | Silen öğe en sonda, `separated` ile ayrı |
 | `useToast` | İşlem sonucu | Hata kendiliğinden kapanmaz |
+| `useUndo` | Geri alınabilir işlem | Sonucu hemen göster; asıl iş `commit` içinde |
+| `CopyButton` | Kopyalama | Sonucu düğme gösterir, ayrıca bildirim çıkarma |
+| `Banner` | Sayfa üstü duyuru | Tek eylem; işlem sonucu için `useToast` |
+| `CodeInput` | Tek kullanımlık kod | `Field` içinde; son hanede `onComplete` |
+| `Steps` | Sıralı işin neresindeyiz | Sıra yoksa kullanma |
+| `Kbd` | Klavye kısayolu ipucu | `keys="mod+k"`; dokunmatikte görünmez |
 | `Card`, `Panel` | Gruplama | Kart içine kart koyma |
 | `DataTable` | Arama, sıralama, ayrıntı satırı | Bütün satırları tarayıcıda tutar; binlerce kayıtta sunucuda sayfala |
-| `Badge`, `StatRow` | Durum ve ölçü | |
-| `Skeleton`, `EmptyState`, `ErrorState` | Durum ekranları | |
+| `Badge`, `StatRow` | Durum ve ölçü | Değer `undefined` iskelet, `null` "—" olur |
+| `Skeleton`, `EmptyState`, `ErrorState` | Durum ekranları | İskelet 300 ms sonra belirir |
 
 ## Bulma ve karşılaştırma
 
@@ -35,7 +41,8 @@ Canlı örnekler için `npm run dev`. Bütün prop'ların açıklaması editörd
 | `Segmented` | 2-4 seçenekten biri | İçerik değiştiriyorsa `Tabs` |
 | `HeatMatrix` | İki boyutta dağılım ve seçim | Sayı da yazar; anlam yalnız renkte değil |
 | `Combobox` | Uzun listeden arayarak ekleme | Seçince alan boşalır |
-| `Slider` | Yaklaşık değer | `format` ile birimi yaz |
+| `SearchField` | Listeyi süzen arama | Sunucuda aranıyorsa `delay={250}`; sonuç sayısı `status` |
+| `Slider`, `RangeSlider` | Yaklaşık değer, iki uçlu aralık | `format` ile birimi yaz |
 | `MediaItem`, `MediaFrame` | Görselli kayıt | `fallback` zorunlu: kırık görsel kalmaz |
 | `Price` | Fiyat, önceki fiyat, indirim | Önceki fiyat gerçek olmalı |
 | `RangeTrack` | Aralıkların kapsamı ve boşluklar | `scale="log"` büyük aralıkta |
@@ -53,8 +60,9 @@ Canlı örnekler için `npm run dev`. Bütün prop'ların açıklaması editörd
 | `Section`, `SectionHeading` | Tanıtım sayfasının ritmi |
 | `AppShell` | Kenar çubuğu, telefon menüsü, içerik, yan panel |
 | `Sidebar` | Yalnız menü listesi |
-| `PageHeader` | Ekran başlığı ve eylemleri |
-| `SidePanel` | Seçilen kaydın ayrıntısı |
+| `PageHeader`, `Breadcrumbs` | Ekran başlığı ve eylemleri; alt sayfada konum |
+| `Toolbar` | Liste üstü: arama, süzgeç, görünüm, eylem |
+| `SidePanel` | Seçilen kaydın ayrıntısı; `resizeKey` verilince genişliği ayarlanır ve hatırlanır |
 | `Sheet` | Kenardan gelen panel; uzun ayrıntı için `size="lg"`, altta eylem için `footer` |
 | `FilterPanel` | Süzgeçler: geniş ekranda yerinde, telefonda tam ekran |
 | `Rail` | Telefonda kayan, genişte ızgara olan şerit |
@@ -65,7 +73,34 @@ Canlı örnekler için `npm run dev`. Bütün prop'ların açıklaması editörd
 
 `Reveal`, `useScrollProgress`. Kurallar: [hareket.md](../rules/hareket.md).
 
+## Yazım ve yardımcılar
+
+`useFormat()` para, sayı, yüzde ve tarihi bütün uygulamada aynı yazar. Değer yoksa "—" döner. Sunucu bileşeninde `createFormat('tr-TR', 'TRY')`.
+
+| | Sonuç |
+|---|---|
+| `format.money(1250)` | ₺1.250 |
+| `format.moneyShort(1250000)` | ₺1,3 milyon |
+| `format.percent(0.15)` | %15 |
+| `format.date('2026-11-30')` | 30 Kasım |
+| `format.relative(d)` | bugün, dün, 3 gün önce |
+
+`AvluProvider` (metin, dil, para birimi), `tr` ve `en` (hazır metinler), `useLabels`, `useLocale`, `useDensity`, `useMedia`, `cn`, `fold` (Türkçe harf duyarsız karşılaştırma), `buttonVariants`.
+
 ## Sık kullanılanlar
+
+Geri alınabilen silme:
+
+```tsx
+const undoable = useUndo()
+
+function remove(order) {
+  hide(order.id)
+  undoable({ title: `${order.id} silindi`, undo: () => show(order.id), commit: () => api.remove(order.id) })
+}
+```
+
+Geri alınamayan silme:
 
 ```tsx
 const toast = useToast()

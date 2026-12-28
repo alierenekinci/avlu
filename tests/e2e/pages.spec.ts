@@ -43,7 +43,7 @@ test('dokunmatikte düğmeler en az 44 px', async ({ browser }) => {
     await p.goto(`/?sayfa=${page}&yalin`)
     await p.locator('h1').first().waitFor()
     const small = await p.evaluate(() => [...document.querySelectorAll('button, [role=tab], input:not([type=radio]):not([type=checkbox]), select')]
-      .filter((e) => (e as HTMLElement).checkVisibility() && !e.closest('p, dt, label, figure'))
+      .filter((e) => (e as HTMLElement).checkVisibility() && !e.closest('p, dt, label, figure, [data-index]')) // [data-index]: RangeSlider'ın gizli alanı; dokunulan şerit 44 px
       .filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height < 43.5 })
       .map((e) => `${e.textContent?.slice(0, 30) || e.getAttribute('aria-label')} ${Math.round(e.getBoundingClientRect().height)}`))
     expect(small, page).toEqual([])

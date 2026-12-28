@@ -25,7 +25,7 @@ export function Segmented<V extends string>({ label, items, value, onValueChange
       aria-label={label}
       value={value}
       onValueChange={(v) => onValueChange(v as V)}
-      className={cn('flex w-fit max-w-full [scrollbar-width:none] overflow-x-auto rounded-button bg-sunken p-1', className)}
+      className={cn('avlu-fade-x flex w-fit max-w-full [scrollbar-width:none] overflow-x-auto rounded-button bg-sunken p-1', className)}
     >
       {items.map((i) => (
         <Radio.Root
@@ -34,7 +34,7 @@ export function Segmented<V extends string>({ label, items, value, onValueChange
           aria-label={i.icon ? i.label : undefined}
           title={i.icon ? i.label : undefined}
           className={cn(
-            'flex h-control-sm shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-button text-small font-medium whitespace-nowrap text-ink-2 transition-colors hover:text-ink [&_svg]:size-4',
+            'flex h-control-sm shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-button-inner text-small font-medium whitespace-nowrap text-ink-2 transition-colors hover:text-ink [&_svg]:size-4',
             'focus-visible:-outline-offset-2 data-checked:bg-surface data-checked:text-ink data-checked:shadow-sm data-checked:outline-1 data-checked:outline-line focus-visible:data-checked:outline-2 focus-visible:data-checked:outline-accent',
             i.icon ? 'w-control-sm' : 'px-3.5',
           )}

@@ -158,6 +158,8 @@
   --text-display--letter-spacing: -0.042em;
 
   --radius-button: var(--avlu-radius-button);
+  /* İç içe köşe: 4 px boşluklu kutunun içindeki parça. */
+  --radius-button-inner: max(0.25rem, calc(var(--avlu-radius-button) - 0.25rem));
   --radius-field: var(--avlu-radius-field);
   --radius-panel: var(--avlu-radius-panel);
   --shadow-float: var(--avlu-shadow-float);
@@ -220,6 +222,50 @@
       animation-timeline: view();
       animation-range: entry 5% cover 24%;
     }
+  }
+}
+
+/* avlu-late: bekleme göstergesi 300 ms sonra belirir; kısa işte ekran yanıp sönmez. */
+@keyframes avlu-late {
+  from { opacity: 0; }
+}
+
+@keyframes avlu-busy-label {
+  to { opacity: 0; }
+}
+
+.avlu-late {
+  animation: avlu-late 150ms 300ms backwards;
+}
+
+.avlu-busy-label {
+  animation: avlu-busy-label 1ms 300ms forwards;
+}
+
+/* avlu-fade-x: yana kayan şeridin görünmeyen ucu solar. Taşma yoksa etkisizdir. */
+@property --avlu-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --avlu-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes avlu-fade-x {
+  0% { --avlu-fade-start: 0px; --avlu-fade-end: 2rem; }
+  8%, 92% { --avlu-fade-start: 2rem; --avlu-fade-end: 2rem; }
+  100% { --avlu-fade-start: 2rem; --avlu-fade-end: 0px; }
+}
+
+@supports (animation-timeline: scroll()) {
+  .avlu-fade-x {
+    mask-image: linear-gradient(to right, transparent, black var(--avlu-fade-start), black calc(100% - var(--avlu-fade-end)), transparent);
+    animation: avlu-fade-x linear both;
+    animation-timeline: scroll(self inline);
   }
 }
 

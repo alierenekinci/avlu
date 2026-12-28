@@ -1,10 +1,11 @@
 'use client'
-import { ArrowDown, ArrowUp, ChevronDown, ChevronsUpDown, Search } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, ChevronsUpDown } from 'lucide-react'
 import { Fragment, useDeferredValue, useId, useMemo, useState, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { useLabels, useLocale } from '../lib/provider.tsx'
 import { fold, nodeText } from '../lib/text.ts'
 import { Button } from './button.tsx'
+import { SearchField } from './search-field.tsx'
 
 export interface Column<T> {
   id: string
@@ -82,22 +83,13 @@ export function DataTable<T>({ columns, rows, rowKey, label, search, searchText,
   return (
     <div className={cn('@container min-w-0', className)}>
       {showSearch && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-panel pb-3">
-          <label className="relative w-full max-w-72">
-            <span className="sr-only">{t.searchTable}</span>
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-2" aria-hidden />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => { setQuery(e.target.value); setLimit(step) }}
-              placeholder={t.searchTable}
-              className="h-control w-full rounded-field bg-sunken pr-3 pl-9 text-small text-ink placeholder:text-ink-2 pointer-coarse:text-[1rem]"
-            />
-          </label>
-          <span className="text-caption text-ink-2 tabular-nums" aria-live="polite">
-            {words.length ? t.rowsFiltered(filtered.length, rows.length) : t.rows(rows.length)}
-          </span>
-        </div>
+        <SearchField
+          className="px-panel pb-3"
+          label={t.searchTable}
+          value={query}
+          onValueChange={(q) => { setQuery(q); setLimit(step) }}
+          status={words.length ? t.rowsFiltered(filtered.length, rows.length) : t.rows(rows.length)}
+        />
       )}
       <div className={cn('relative overflow-x-auto focus-visible:-outline-offset-2', pinned && 'max-h-[calc(100dvh-6rem)] overflow-y-auto')} tabIndex={0} role="region" aria-label={label}>
         <table className="w-full border-collapse text-small">

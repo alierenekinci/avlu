@@ -8,12 +8,12 @@ import { useLabels } from '../lib/provider.tsx'
 import { Button } from './button.tsx'
 
 const backdrop =
-  'fixed inset-0 z-50 bg-scrim transition-opacity duration-250 data-ending-style:opacity-0 data-starting-style:opacity-0'
+  'fixed inset-0 z-50 bg-scrim transition-opacity duration-250 data-ending-style:duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0'
 
 /** Telefonda alttan gelen sayfa, geniş ekranda ortada pencere. */
 const popup = cn(
   'fixed inset-x-0 bottom-0 z-50 flex max-h-[88dvh] flex-col rounded-t-[1.5rem] bg-surface text-ink shadow-float outline-none',
-  'transition-[translate,scale,opacity] duration-300 ease-avlu data-ending-style:translate-y-full data-starting-style:translate-y-full',
+  'transition-[translate,scale,opacity] duration-300 ease-avlu data-ending-style:duration-200 data-ending-style:translate-y-full data-starting-style:translate-y-full',
   'sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:w-[calc(100%-3rem)] sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[1.25rem]',
   'sm:data-ending-style:-translate-y-1/2 sm:data-ending-style:scale-97 sm:data-ending-style:opacity-0 sm:data-starting-style:-translate-y-1/2 sm:data-starting-style:scale-97 sm:data-starting-style:opacity-0',
 )
