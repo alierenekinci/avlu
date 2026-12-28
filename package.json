@@ -1,6 +1,6 @@
 {
   "name": "avlu-kit",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "React ve Tailwind CSS için tasarım kiti: bileşenler, sayfa bölümleri, tasarım kuralları ve Claude skill'leri",
   "keywords": [
     "react",

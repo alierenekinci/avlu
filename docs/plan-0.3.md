@@ -1,5 +1,7 @@
 # avlu 0.3 planı
 
+Durum: 0.3.0 ile tamamlandı. Yapılırken değişenler en altta.
+
 Amaç: gerçek bir üründe uzun uğraşla verilen tasarım kararlarını kite taşımak. Kitle kurulan yeni site bu kararları baştan almasın, gözden kaçanı da test yakalasın.
 
 Her satır aynı dört soruyu yanıtlar: karar ne, kitte bugün ne var, ne eklenecek, nasıl denetlenecek. Denetlenemeyen karar kural dosyasına nedeniyle yazılır.
@@ -13,7 +15,7 @@ Her satır aynı dört soruyu yanıtlar: karar ne, kitte bugün ne var, ne eklen
 | Süreler tek yerden gelir, kapanış açılıştan kısadır | Süreler elle yazılı | `duration-fast/base/exit/move/enter/stage` | birim |
 | Kullanıcı hareketi sistem ayarından bağımsız azaltabilir | Yalnız sistem ayarı | `data-motion="reduce"`; bütün süreler tek yerden sıfırlanır | site |
 | Başlık fontu gövdeden ayrı seçilebilir | Tek font | `--font-heading`, `--font-mono` | göz |
-| Küçük parça küçük köşe, büyük parça büyük köşe | 3 adım, gerisi elle | `rounded-small/popup/dialog/card` | kod |
+| Küçük parça küçük köşe, büyük parça büyük köşe | 3 adım, gerisi elle | `rounded-popup/dialog/card`; küçükte `sm/md/lg` | kod |
 | Simge çizgisi her boyda 1,5 px görünür | Boya göre 1,3-2 px | Ölçeklenmeyen çizgi, `IconTile` 28/40/56 | göz |
 | Vurgu rengi hazır seçeneklerden seçilir, ikisi de AA | Elle 8 değer | `data-accent`: 5 renk, açık ve koyu | birim |
 | Kullanıcı yazıyı büyütebilir | Yok | `data-text-size` | site |
@@ -88,7 +90,7 @@ Denetim: her bileşenin tr ve en metni, belgesi ve katalog örneği `birim`; kla
 **Tanıtım:** duyuru çubuğu (kimliğiyle hatırlanır), çerez izni (kabul ve ret eşit), çok sütunlu üst menü, tarayıcı çerçevesi, sessiz ürün klibi, kart ızgarası (kart sayısına uyar), numaralı akış, çağrı bölümü, iletişim formu, içindekilerli yazı sayfası.
 **Uygulama:** giriş, kurulum adımları, ayarlar, liste, kayıt ayrıntısı, yazışma, sınır penceresi, geri bildirim, başlangıç listesi, yenilikler.
 
-Var olanlarda: `gallery` ilerleme çizgisi, `compare` telefonda yapışkan ilk sütun, `pricing` onay işaretli özellikler.
+Var olanlarda: `gallery` ilerleme çizgisi, `compare` telefonda satır adı değerlerin üstünde, `pricing` onay işaretli özellikler.
 
 ## 5. Kurulan siteyi denetleyen testler
 
@@ -134,9 +136,25 @@ Marka, logo, maskot, ürün metinleri ve işe özgü araçlar (belge düzenleyic
 
 ## Aşamalar
 
-1. Token'lar ve temel stil
-2. Temel bileşenler
-3. Uygulama iskeleti
-4. Hazır bölümler ve sayfalar
-5. Site testleri, komut ve skill
-6. Kurallar, belgeler, sürüm
+1. Token'lar ve temel stil ✓
+2. Temel bileşenler ✓
+3. Uygulama iskeleti ✓
+4. Hazır bölümler ve sayfalar ✓
+5. Site testleri, komut ve skill ✓
+6. Kurallar, belgeler, sürüm ✓
+
+## Yapılırken eklenenler
+
+Testler kitin kendisinde de kusur buldu; bunlar plana sonradan girdi.
+
+| Bulunan | Yapılan |
+|---|---|
+| Boşluksuz uzun ad telefonda sayfayı taşırıyordu | Izgara sütunu ve metin kökte daraltılabilir |
+| Karşılaştırma tablosunun sabit sütunu telefonda ekranın yarısını kaplıyordu | Satır adı değerlerin üstüne çıkar, yana kaydırma kalktı |
+| Kısa adlı sekme ve üst menü bağlantısı 44 px'ten küçüktü | Dokunmatikte genişler |
+| Ayar satırındaki seçenekler ekran okuyucuda aynı adla okunuyordu | Her seçenek kendi adıyla okunur; `erisim` denetimi görünen adı okunan adla karşılaştırır |
+| Menü daralınca arama kısayolu çalışmıyordu | Kısayol, düğmesi görünen aramayı açar |
+| Başlık, açıklaması olmayan ekranda birkaç piksel aşağıda duruyordu | Ad her ekranda aynı yükseklikte |
+| Yazdırırken menü kâğıda çıkıyordu | Menü yalnız ekranda çizilir |
+| Yazım hatası olan sınıf sessizce geçiyordu | `sinif` denetimi |
+| Başka adresten yüklenen betik ve font görünmüyordu | `dis-istek` denetimi |

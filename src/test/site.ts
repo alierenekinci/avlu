@@ -193,7 +193,8 @@ export function siteTests({ pages, sizes = SIZES, themes = ['light', 'dark'], sk
         const c = await browser.newContext(context(wide))
         const all: Located[] = []
         c.on('weberror', (e) => all.push({ check: 'konsol', where: 'sayfa', say: e.error().message, at: '' }))
-        c.on('console', (m) => { if (m.type() === 'error') all.push({ check: 'konsol', where: 'sayfa', say: m.text().slice(0, 300), at: '' }) })
+        // "Failed to load resource" hangi dosya olduğunu söylemez; adres konumda yazar.
+        c.on('console', (m) => { if (m.type() === 'error') all.push({ check: 'konsol', where: 'sayfa', say: `${m.text().slice(0, 300)}${m.text().startsWith('Failed to load') ? ` ${m.location().url}` : ''}`, at: '' }) })
         const outside = new Map<string, string>()
         c.on('request', (r) => {
           const kind = { script: 'betik', stylesheet: 'stil', font: 'yazı fontu' }[r.resourceType()]

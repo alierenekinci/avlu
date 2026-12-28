@@ -13,7 +13,7 @@ export const buttonVariants = cva(
       variant: {
         solid: 'bg-accent text-accent-ink hover:bg-accent-hover',
         ink: 'bg-ink text-ground hover:bg-ink/85',
-        soft: 'bg-sunken text-ink hover:bg-line',
+        soft: 'bg-ink/7 text-ink hover:bg-ink/12',
         outline: 'border border-line-strong text-ink hover:bg-sunken',
         plain: 'text-ink hover:bg-sunken',
         danger: 'bg-danger text-ground hover:bg-danger/88',

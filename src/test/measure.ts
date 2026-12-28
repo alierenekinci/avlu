@@ -166,7 +166,9 @@ export function measure({ checks, app, touch, limit, colors }: MeasureOptions): 
     }
     for (const s of document.styleSheets) try { walk(s.cssRules) } catch { readable = false } // başka adresten gelen CSS okunamaz
     const utility = /^(?:[^\s:]+:)*!?-?(?:bg|text|border|rounded|shadow|font|duration|ease|gap|size|w|h|p[xytrbl]?|m[xytrbl]?|min-[wh]|max-[wh])-[^\s]+$/
-    if (readable) for (const e of all('body [class]')) for (const c of e.classList) if (utility.test(c) && !known.has(CSS.escape(c))) report('sinif', e, `“${c}” sınıfının CSS karşılığı yok; hiçbir şey yapmıyor. Yazımına bak.`)
+    // Tailwind sınıfına benzeyen ama başka yerin sözleşmesi olan adlar: hCaptcha ve microformats
+    const foreign = /^(?:h-(?:captcha|card|entry|feed)|p-(?:name|summary|author|note|category))$/
+    if (readable) for (const e of all('body [class]')) for (const c of e.classList) if (utility.test(c) && !foreign.test(c) && !known.has(CSS.escape(c))) report('sinif', e, `“${c}” sınıfının CSS karşılığı yok; hiçbir şey yapmıyor. Yazımına bak.`)
   }
 
   if (on('yazi-boyu')) for (const e of leaves) { const size = parseFloat(style(e).fontSize); if (size < 11.9 && !hidden(e) && !offscreen(e)) report('yazi-boyu', e, `Yazı ${size.toFixed(1)} px; en az 12 olmalı.`) }

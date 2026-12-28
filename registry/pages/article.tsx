@@ -23,7 +23,7 @@ export function ArticlePage() {
           <header className="max-w-[46rem]">
             <h1 className="text-title-1 font-semibold">Teslim tarihini tutturmanın yolu, daha geç bir tarih vermek değil</h1>
             <p className="mt-5 text-lead text-ink-2">Küçük bir atölyede gecikmelerin çoğu tezgâhta değil, sipariş alınırken başlar.</p>
-            <p className="mt-6 text-small text-ink-2">Ayşe Nur Çınar, 12 Aralık 2026. 4 dakikalık okuma.</p>
+            <p className="mt-6 text-small text-ink-2">Ayşe Nur Çınar, 12 Aralık 2026. 4&nbsp;dakikalık okuma.</p>
           </header>
           <div className="mt-heading grid gap-x-columns gap-y-8 lg:grid-cols-[14rem_minmax(0,1fr)]">
             <TableOfContents items={contents} className="lg:sticky lg:top-24 lg:self-start" />

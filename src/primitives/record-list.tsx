@@ -88,7 +88,7 @@ export function RecordList({ label, items, selected, onSelectedChange, bulkActio
                   </span>
                   {i.description && <p className="truncate text-caption text-ink-2">{i.description}</p>}
                 </div>
-                {i.meta && <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-caption text-ink-2 tabular-nums @md:shrink-0 @md:justify-end">{i.meta}</div>}
+                {i.meta && <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-caption text-ink-2 tabular-nums @md:shrink-0 @md:gap-x-4 @md:justify-end">{i.meta}</div>}
               </div>
               {i.actions && <span className="relative z-1 flex shrink-0 items-center">{i.actions}</span>}
             </li>

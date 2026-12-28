@@ -241,6 +241,7 @@ function test() {
 
 /** Görünüm ve yapı denetimi. Yeni sayfa ekleyince buraya da yaz. Neyin denetlendiği: .claude/avlu/test.md */
 siteTests({
+  // Koyu tema yoksa: themes: ['light']. Bilerek yapılan bir şey varsa: skip: { kaydirma: 'harita kendi içinde kayar' }
   pages: [
 ${fixed.map((p) => `    ${line(p)}`).join('\n')}${dynamic.length ? `\n    // Adresinde kayıt numarası olan sayfalar: gerçek bir örnek adres yazıp açıklamayı kaldır.\n${dynamic.map((p) => `    // ${line(p)}`).join('\n')}` : ''}
   ],
