@@ -20,4 +20,12 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run check
-      - run: npm publish
+      - name: npm'e yükle
+        run: |
+          npm publish && exit 0
+          # npm'deki izin doğrudan yayını kapsamıyorsa paket onaya gönderilir; sahibi onaylayınca yayınlanır.
+          npm stage publish
+          echo "::warning::Paket onay bekliyor: npmjs.com, avlu-kit, Staged Packages, Approve"
+      - name: Neden olmadı
+        if: failure()
+        run: grep -h " oidc " ~/.npm/_logs/*.log || true

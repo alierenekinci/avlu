@@ -21,7 +21,7 @@ npx playwright test      # bütün testler
 | `dokunma` | Parmakla dokunulan alan 44 px'ten küçük |
 | `yazi-boyu`, `giris-alani` | 12 px'ten küçük yazı; telefonda 16 px'ten küçük giriş alanı |
 | `yazi-olcegi`, `kose`, `renk` | Token'lardan gelmeyen boyut, köşe ve renk |
-| `satir`, `kaydirma` | Çok uzun satır, iç içe kayan alan |
+| `satir`, `kaydirma` | Bir satırda 90'dan çok karakter, iç içe kayan alan |
 | `erisim` | Kontrast, ad, etiket (axe, WCAG 2.2 AA) |
 | `koyu` | Koyu temada açık kalmış alan |
 | `uzun-metin` | Uzun ad, boşluksuz ad ve büyük yazıyla taşma |

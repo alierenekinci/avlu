@@ -1,6 +1,21 @@
 # Sürüm notları
 
-## 0.3.0 (29 Aralık 2026)
+## 0.3.1 (29 Aralık 2026)
+
+0.3.0'daki her şeyi içerir. Kit gerçek bir sitede kullanılırken çıkan üç eksik düzeltildi.
+
+**Düzelen**
+
+- `max-w-read` her yazıda 672 px'ti; küçük yazıda ve dar fontta bir satıra 110 karakter sığıyordu. Artık yazıya göre daralır, en çok 672 px'tir.
+- `avlu-hit` verilen bağlantı iki satıra bölününce dokunma alanı büyümüyordu.
+- `satir` denetimi son satırı kısa kalan paragrafları kaçırıyordu. Artık en geniş satırı ölçer.
+
+**Yükseltirken**
+
+- Testlerin yeni uzun satırlar bulabilir. O metne `max-w-read` ver.
+- `max-w-read` verdiğin kutu küçük yazıda daralır. İçinde okunacak metin yoksa eski genişlik `max-w-2xl`.
+
+## 0.3.0 (29 Aralık 2026, npm'de yayınlanmadı)
 
 Gerçek bir üründe uzun uğraşla verilen tasarım kararları kite taşındı. Ne neden eklendi: [plan](docs/plan-0.3.md).
 

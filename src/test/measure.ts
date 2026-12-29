@@ -239,11 +239,26 @@ export function measure({ checks, app, touch, limit, colors }: MeasureOptions): 
   if (on('satir')) {
     for (const e of all('p, li, dd, blockquote')) {
       if (!ownText(e) || !visible(e) || hidden(e)) continue
-      const range = document.createRange()
-      range.selectNodeContents(e)
-      const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top / 6))).size
-      const chars = (e.textContent ?? '').trim().length
-      if (lines > 1 && chars / lines > 95) report('satir', e, `Satırda yaklaşık ${Math.round(chars / lines)} karakter var; en çok 75 olsun (max-w-read).`)
+      // Ortalama yanıltır: kısa kalan son satır, uzun satırları gizler. En geniş satıra kaç karakter sığdığı sayılır.
+      const lines: { middle: number; half: number; width: number }[] = []
+      let chars = 0
+      const nodes = document.createTreeWalker(e, NodeFilter.SHOW_TEXT)
+      for (let n = nodes.nextNode(); n; n = nodes.nextNode()) {
+        const range = document.createRange()
+        range.selectNodeContents(n)
+        const rects = [...range.getClientRects()].filter((r) => r.width > 1)
+        if (rects.length > 0) chars += n.nodeValue!.replace(/\s+/g, ' ').length
+        for (const r of rects) {
+          // Aynı satırdaki küçük yazılı parça (kod, üst simge) ayrı satır sayılmaz.
+          const middle = r.top + r.height / 2
+          const line = lines.find((l) => Math.abs(l.middle - middle) < l.half)
+          if (line) line.width += r.width
+          else lines.push({ middle, half: r.height / 2, width: r.width })
+        }
+      }
+      const widths = lines.map((l) => l.width)
+      const longest = Math.round(Math.max(0, ...widths) / (widths.reduce((x, y) => x + y, 0) / chars))
+      if (lines.length > 1 && longest > 90) report('satir', e, `Satırda yaklaşık ${longest} karakter var; en çok 75 olsun (max-w-read).`)
     }
   }
 
