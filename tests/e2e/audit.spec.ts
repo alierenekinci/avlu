@@ -41,6 +41,20 @@ const examples: Record<CheckId, Example> = {
   izin: { bad: '<p data-avlu-izin="kose">Nedensiz</p>', good: '<p data-avlu-izin="kose: ürünün kendi çizimi">Nedenli</p>' },
 }
 
+const codeLine = (rest: string) => `<p style="font-size:15px;width:1200px">Bir şey değişince önce <code style="font-size:12px">npm run check</code> ${rest}</p>`
+const narrow = 'width:100px;margin:40px;font-size:14px;line-height:1.4'
+
+/** Bir kez gözden kaçmış ince örnekler */
+const missed: [CheckId, string, Example][] = [
+  // Ortalama alınınca kısa son satır, 108 karakterlik ilk satırı gizliyordu.
+  ['satir', 'kısa son satır', { bad: `<p style="font-size:15px;width:800px">${long.slice(0, 130)}</p>`, good: `<p class="max-w-read" style="font-size:15px">${long.slice(0, 130)}</p>` }],
+  ['satir', 'max-w-read küçük yazıda da yeter', { bad: `<p style="font-size:13px;width:42rem">${long}</p>`, good: `<p class="max-w-read text-small">${long}</p>` }],
+  // Satırlar 6 px'lik dilimlere yuvarlanırken küçük yazılı kod, yerine göre ayrı satır sayılıyordu.
+  ['satir', 'cümle içinde küçük kod', { bad: codeLine(long), good: Array.from({ length: 12 }, (_, i) => `<div style="padding-top:${i / 2}px">${codeLine('çalışır, sonra paket kurulup örnek sayfalar açılır ve tek tek bakılır.')}</div>`).join('') }],
+  // Bağlantı iki satıra bölünüp ikincisi kısa kalınca dokunma alanı boşa düşüyor, 18 px kalıyordu.
+  ['dokunma', 'iki satıra bölünen bağlantı', { bad: `<div style="${narrow}"><a href="#x">Tüm siparişleri gör</a></div>`, good: `<div style="${narrow}"><a class="avlu-hit" href="#x">Tüm siparişleri gör</a></div>`, touch: true }],
+]
+
 async function show(page: Page, html: string, e: Example) {
   await page.evaluate(([html, dark]) => {
     document.documentElement.classList.toggle('dark', dark === 'evet')
@@ -49,8 +63,9 @@ async function show(page: Page, html: string, e: Example) {
   await page.waitForTimeout(60)
 }
 
-for (const [id, e] of Object.entries(examples) as [CheckId, Example][]) {
-  test(`${id}: bozuğu yakalar, doğruyu geçirir`, async ({ browser }) => {
+const cases = [...(Object.entries(examples) as [CheckId, Example][]).map(([id, e]) => [id, '', e] as const), ...missed]
+for (const [id, name, e] of cases) {
+  test(`${id}${name && ` (${name})`}: bozuğu yakalar, doğruyu geçirir`, async ({ browser }) => {
     const context = await browser.newContext(e.touch ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 800 } })
     const page = await context.newPage()
     await page.goto('/?sayfa=giris&yalin')

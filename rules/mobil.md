@@ -4,7 +4,7 @@ Aynı sayfa, aynı içerik. Telefonda farklı olan yerleşim, dokunma alanı ve 
 
 ## Dokunma
 
-- Dokunulan alan en az 44 × 44 px. Görünen boy küçük kalabilir: `avlu-hit` sınıfı alanı büyütür. Yan yana iki öğe arasında en az 8 px bırak, alanlar çakışmasın.
+- Dokunulan alan en az 44 × 44 px. Görünen boy küçük kalabilir: `avlu-hit` sınıfı alanı büyütür. Yan yana iki öğe arasında en az 8 px bırak, alanlar çakışmasın. Cümlenin içindeki bağlantıya koyma: orada satırın kendisi yeter.
 - Üzerine gelince (hover) çıkan hiçbir şey tek yol olmaz. Satırın "⋯" menüsü dokunmatikte hep görünür.
 - Yana kaydırma, basılı tutma, çekme her zaman ek yoldur; aynı işi yapan bir düğme de vardır.
 

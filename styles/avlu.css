@@ -259,7 +259,8 @@
   --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
   --container-page: 70rem;
   --container-wide: 90rem;
-  --container-read: 42rem;
+  /* Satır, yazının boyuna ve fontuna uyar: küçük yazıda ve dar fontta sabit genişlik 110 karaktere çıkıyordu. */
+  --container-read: min(42rem, 60ch);
 }
 
 @theme inline {
@@ -589,6 +590,13 @@
 /* ---------- Düzen yardımcıları ---------- */
 
 /* avlu-hit: görünen boy küçük kalır, parmakla dokunulan alan en az 44 px olur. Aralarında en az 8 px bırak. */
+@layer base {
+  /* İki satıra bölünen satır içi bağlantı iki ayrı kutudur, büyütülen alan ortasına oturmaz; tek kutu yapılır. */
+  :where(a, span).avlu-hit {
+    display: inline-block;
+  }
+}
+
 @media (pointer: coarse) {
   .avlu-hit {
     position: relative;

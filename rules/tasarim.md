@@ -69,7 +69,7 @@ Küçük parçanın köşesi küçük, büyüğünki büyüktür. Ara değer yaz
 
 ## 7. Düzen
 
-- Genişlik: `max-w-page` (1120 px) içerik, `max-w-wide` (1440 px) görsel, `max-w-read` (672 px) metin.
+- Genişlik: `max-w-page` (1120 px) içerik, `max-w-wide` (1440 px) görsel, `max-w-read` metin (en çok 672 px; küçük yazıda ve dar fontta kendiliğinden daralır).
 - Kenar payı `px-gutter`, bölüm boşluğu `py-section`, başlık altı `mb-heading`, iki sütun arası `gap-columns`. Elle bölüm boşluğu verme.
 - Varsayılan hizalama sola. Bölüm başlıkları aynı sol kenardan başlar. Ortalama yalnız `ProductHero` gibi tek öğeli sahnede.
 - Art arda iki bölüm aynı düzende olmasın.
